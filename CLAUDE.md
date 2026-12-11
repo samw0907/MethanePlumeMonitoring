@@ -99,6 +99,17 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 - Done (step 1.4): option C. Maps = ppb minus regional median (median, not mean, so the field
   doesn't bias it). Source summary table adds percentile rank and robust z = anomaly /
   (1.4826 MAD). Per-pixel temporal z-score rejected (correlated errors overstate significance).
+- Done (step 1.5): source area = 0.1 deg box (option B). utils.py (config, ee init, snapped S2
+  AOI) and src/01_tropomi_screen.py written and run (45 s). Outputs: outputs/figures/
+  01_tropomi_screen.png, outputs/tables/01_tropomi_summary.csv, data/tropomi/tropomi_means.tif.
+  Source-area results (anomaly ppb / percentile / robust z): (a) corrected -1.3 / 38 / -0.28;
+  (b) uncorrected +0.6 / 55 / 0.12; (c) event minus after +4.7 / 86 / 1.53.
+  Diff regional median -11.3 ppb (after period higher; consistent with global CH4 growth).
+  Maps dominated by persistent +/-15 ppb features in both bands; low blobs likely at towns/
+  sebkhas (Ouargla, Touggourt, Hassi Messaoud town) - hypothesis, not yet checked.
+  No "stands out" threshold was fixed before results; conclusion holds under z>=2 or 95th pct.
+- Stage 1 reviewed (11 Dec 2026). Sam: continue as planned; revisit framing at the end (see
+  open questions).
 
 ## Decisions log
 
@@ -116,6 +127,9 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 11 Dec 2026 | 1 | TROPOMI band | Bias-corrected primary, uncorrected check; GEE QA only | Albedo correction changes spatial pattern by ~5 ppb; showing both tests robustness |
 | 11 Dec 2026 | 1 | TROPOMI time window | Event mean + event minus season-matched after period | Screen plus a test against persistent albedo artefacts (MBMP logic at TROPOMI scale) |
 | 11 Dec 2026 | 1 | TROPOMI anomaly | ppb above regional median on maps; percentile + robust z for source | Physical, comparable maps plus an objective "stands out" number |
+| 11 Dec 2026 | 2 | Cloud mask | Cloud Score+ | Detects thin cloud, haze and shadow, the failures that mimic or hide plumes |
+| 11 Dec 2026 | 2 | Clear-sky rule | cs_cdf >= 0.6, >= 99% of AOI clear | Natural break in data; excludes 3 hazy dates; no cloud masking needed in Stage 3 |
+| 11 Dec 2026 | 2 | Reference dates | One fixed pre-event ref per satellite + orbit (4) | Matches viewing direction; simple, plume-free; paper's pair kept for comparison |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -125,3 +139,29 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 - Per-date Algerian rates appear only in Fig. 6 (no table, supplement 404). Validation
   targets need a decision at Stage 6.
 - Paper's max Algerian rate: 51.9 t/h (abstract) vs 59.1 t/h (Sect. 4.2, 5).
+- REVISIT AT END (Stage 7): TROPOMI screen did not flag the source (9 t/h is below TROPOMI's
+  practical single-source limit here). Option A, kept for later: keep Stage 1 but rebalance the
+  README so TROPOMI is supporting context ("limits for single sources") and Sentinel-2 carries the
+  headline. Other options considered: B drop TROPOMI; C add Korpezhe (one-minute TROPOMI test
+  offered, not run). Sam wants it mentioned in the README either way.
+
+### Stage 2 - Sentinel-2 scene selection (in progress, started 11 Dec 2026)
+- 157 S2_HARMONIZED images on 32SKA in search window. Mean B11 ~0.60, B12 ~0.52 (20 Nov 2019).
+- Steps: 2.1 cloud method, 2.2 clear threshold, 2.3 reference dates, 2.4 script + scene table.
+- Done (step 2.1): Cloud Score+ (GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED). Handles thin cloud,
+  haze and shadow; check bright-sand false flags in 2.2.
+- Done (step 2.2): option A, cs_cdf >= 0.6 per pixel, >= 99% of AOI clear. Evidence: on 90
+  tile-clear dates AOI clear >= 99.4% (no bright-sand false flags). Event-period dates: 107 at
+  >=99%, 3 at 95-99% (9 Jan, 24 Jan, 13 Apr 2020: scene-wide mean cs 0.74-0.80 vs ~0.89 clear,
+  i.e. haze), 0 at 90-95%, 11 below. Paper: 109 cloud-free.
+- Done (step 2.3): option B, references per satellite + relative orbit. Tile seen from orbit 22
+  (10:22, VAA ~105, VZA 7.4) and orbit 65 (10:32, VAA ~286, VZA 9.4). Paper's refs mix orbits.
+  Ours: S2A_22 2019-10-01, S2A_65 2019-10-04, S2B_22 2019-10-06, S2B_65 2019-09-29. Plume-free
+  pool = 28 clear dates (11 pre, 17 post). Post-event set for Stage 6 robustness (rule TBD).
+  Stage 3 can measure orbit-matched vs mismatched noise. SZA mismatch unavoidable (pool ~25-40
+  deg; event ~10-57 deg).
+- Stage 2 check: 32SKA images in search window come from baselines 02.08 (16), 02.09 (71),
+  05.00 (70). S2_HARMONIZED removes the 05.00 offset, but prefer same-baseline target/reference
+  pairs where possible (Step 2.3).
+- Open hypothesis: TROPOMI low blobs at towns/sebkhas (Ouargla, Touggourt, Hassi Messaoud town);
+  could check against true colour before README.

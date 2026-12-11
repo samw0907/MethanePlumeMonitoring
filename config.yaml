@@ -18,9 +18,21 @@ dates:
   search_end: "2020-09-30"
   active_start: "2019-10-09"   # emission period, paper Sect. 4
   active_end: "2020-08-09"     # flare lit, plume undetectable after this date
-  reference:                   # plume-free reference passes, one per satellite (Sect. 4.2)
-    main:  {S2A: "2019-10-04", S2B: "2019-10-06"}   # before emissions began
-    check: {S2A: "2020-09-18", S2B: "2020-09-20"}   # after emissions ceased
+  reference:
+    main:                      # ours: last clear date before emissions, per satellite + relative orbit
+      S2A_22: "2019-10-01"
+      S2A_65: "2019-10-04"
+      S2B_22: "2019-10-06"
+      S2B_65: "2019-09-29"
+    paper_main:  {S2A: "2019-10-04", S2B: "2019-10-06"}   # Varon et al. 2021 Sect. 4.2, before emissions
+    paper_check: {S2A: "2020-09-18", S2B: "2020-09-20"}   # Varon et al. 2021, after emissions ceased
+
+s2:
+  collection: COPERNICUS/S2_HARMONIZED
+  cloud_collection: GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED
+  cloud_band: cs_cdf
+  clear_pixel_threshold: 0.6   # GEE-suggested; 0.5/0.6/0.7 give 111/107/106 clear event dates
+  min_clear_fraction: 0.99     # share of the 4 km AOI that must be clear
 
 tropomi:
   collection: COPERNICUS/S5P/OFFL/L3_CH4
@@ -31,6 +43,8 @@ tropomi:
   event_window: [ "2019-10-09", "2020-08-09" ]   # = dates.active_start/end
   after_window: [ "2020-10-09", "2021-08-09" ]   # same months one year later; source off (flare lit)
   anomaly: ppb_minus_regional_median   # maps in ppb; source summary adds percentile rank + robust z (MAD)
+  grid_deg: 0.01                 # L3 grid; box edges snapped to it
+  source_box_deg: 0.1            # ~10 km source area, ~1-2 native TROPOMI pixels
 
 published_estimates:             # independent estimates for the same event, used for validation
   citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"

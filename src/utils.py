@@ -36,6 +36,19 @@ def s2_aoi_bounds(cfg):
     return xmin, ymin, xmin + aoi["size_m"], ymin + aoi["size_m"]
 
 
+def s2_aoi_ee(cfg):
+    """S2 AOI as an ee.Geometry in the tile CRS (planar, not geodesic)."""
+    return ee.Geometry.Rectangle(list(s2_aoi_bounds(cfg)), ee.Projection(cfg["aoi"]["crs"]), False)
+
+
+def s2_collection(cfg, start, end):
+    """S2 L1C images on the configured tile over the AOI, end date inclusive."""
+    return (ee.ImageCollection(cfg["s2"]["collection"])
+            .filterBounds(s2_aoi_ee(cfg))
+            .filter(ee.Filter.eq("MGRS_TILE", cfg["site"]["s2_tile"]))
+            .filterDate(start, ee.Date(end).advance(1, "day")))
+
+
 def s2_aoi_lonlat_ring(cfg):
     """Corners of the S2 AOI as (lon, lat) pairs, closed ring, for plotting."""
     xmin, ymin, xmax, ymax = s2_aoi_bounds(cfg)

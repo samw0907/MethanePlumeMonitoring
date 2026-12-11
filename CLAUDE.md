@@ -160,6 +160,14 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   pool = 28 clear dates (11 pre, 17 post). Post-event set for Stage 6 robustness (rule TBD).
   Stage 3 can measure orbit-matched vs mismatched noise. SZA mismatch unavoidable (pool ~25-40
   deg; event ~10-57 deg).
+- Done (step 2.4): src/02_s2_scene_select.py (+ utils s2_aoi_ee, s2_collection). Outputs:
+  outputs/tables/02_scene_table.csv (one row per image, incl. system_index for Stage 3),
+  outputs/figures/02_scene_timeline.png. Results: 157 images; event 107 clear / 14 cloudy;
+  controls 7 pre + 17 post clear; 4 refs all 100% clear, baseline 05.00. Clear event targets
+  per group: S2A_22 26, S2A_65 28, S2B_22 24, S2B_65 29. d_sza vs ref -22 to +21 deg;
+  baseline matches ref for 53% of clear event targets. Two S2B orbit 22 passes (~2019-11-25,
+  ~2020-02-03) missing from the GEE archive on both tiles (not a filter issue).
+- Awaiting Sam's review of Stage 2.
 - Stage 2 check: 32SKA images in search window come from baselines 02.08 (16), 02.09 (71),
   05.00 (70). S2_HARMONIZED removes the 05.00 offset, but prefer same-baseline target/reference
   pairs where possible (Step 2.3).

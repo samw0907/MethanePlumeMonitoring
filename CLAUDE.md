@@ -87,6 +87,12 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   88 of ~300 days in the active period have a valid value at the source pixel.
 - Steps: 1.1 regional AOI, 1.2 band/QA, 1.3 time window, 1.4 anomaly definition, 1.5 script + map.
 - Done (step 1.1): regional AOI 3 x 3 deg centred on site (config `tropomi:`).
+- Done (step 1.2): bias-corrected band primary, uncorrected as check; no extra QA. Evidence
+  (3 deg box, active period, per-pixel means): uncorrected median 1895.4 ppb, SD 4.2;
+  bias-corrected median 1883.4 ppb, SD 5.6; correction itself varies spatially (SD 4.6 ppb,
+  p5-p95 -18.8 to -4.4). Valid days per pixel p5/p50/p95 = 73/93/112. GEE catalog: L3 built
+  with validity > 50; "qa_value < 0.5 does not remove all bad pixels"; flight-direction stripes;
+  multiply provided uncertainty by 2.
 
 ## Decisions log
 
@@ -101,6 +107,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 11 Dec 2026 | 0 | Paper values in config | Comparison results now (`published_estimates:`); method constants at their stages | Each constant introduced with its explanation |
 | 11 Dec 2026 | 0 | Project framing | Standalone analysis; paper = method source + independent comparison | Portfolio should present own analysis, not a copy |
 | 11 Dec 2026 | 1 | TROPOMI regional AOI | 3 x 3 deg (~300 km) centred on site | Clean desert background without large-scale gradients; 10 deg context map optional at step 1.5 |
+| 11 Dec 2026 | 1 | TROPOMI band | Bias-corrected primary, uncorrected check; GEE QA only | Albedo correction changes spatial pattern by ~5 ppb; showing both tests robustness |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward

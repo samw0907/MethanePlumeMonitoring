@@ -21,3 +21,32 @@ dates:
   reference:                   # plume-free reference passes, one per satellite (Sect. 4.2)
     main:  {S2A: "2019-10-04", S2B: "2019-10-06"}   # before emissions began
     check: {S2A: "2020-09-18", S2B: "2020-09-20"}   # after emissions ceased
+
+published_estimates:             # independent estimates for the same event, used for validation
+  citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"
+  passes:                        # active period, Sect. 4.2
+    total: 121
+    cloudy: 12
+    cloud_free: 109
+    detections: 101
+    no_plume: 8
+    rated: 98                    # 3 detections dropped for retrieval artefacts, Sect. 4.1
+  rates_t_per_h:                 # MBMP + IME
+    mean_main_ref: 9.3           # Sect. 4.2
+    sd_main_ref: 5.5
+    mean_check_ref: 10.0         # second reference set
+    sd_check_ref: 6.0
+    min: 2.6                     # also the minimum detected source, Sect. 3.5
+    max_abstract: 51.9           # abstract value
+    max_text: 59.1               # Sect. 4.2 and 5; source is inconsistent
+    uncertainty_1sigma_pct: [33, 86]   # Sect. 4.1, dominated by wind
+  example_plume:                 # only per-date rate stated in the text, Sect. 3.4
+    date: "2019-11-20"
+    rate_t_per_h: 8.5
+    sd_t_per_h: 5.7
+  precision_mol_m2:              # scene-wide SD of non-plume pixels, Sect. 4.2
+    mbmp_mean: 0.18              # 27% of 0.65 background
+    mbmp_median: 0.16
+    mbsp_mean: 0.38
+    sbmp_mean: 0.35
+  total_emission_gg: 66          # whole 10-month event, Sect. 4.2

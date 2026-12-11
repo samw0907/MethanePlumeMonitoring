@@ -1,9 +1,22 @@
 <!-- CLAUDE.md -->
 # Methane Plume Detection and Rate Estimation | Hassi Messaoud, Algeria
 
-Replication of Varon et al. 2021 (AMT 14, 2771-2785, https://doi.org/10.5194/amt-14-2771-2021):
-Sentinel-2 MBMP methane plume detection plus IME emission rate estimation, with a
-Sentinel-5P TROPOMI regional screen first. Full plan: METHANE_PLUME_PROJECT_PLAN.md.
+Standalone analysis of a methane super-emitter at Hassi Messaoud, Algeria: Sentinel-5P
+TROPOMI regional screen, then Sentinel-2 plume detection (Multi-Band Multi-Pass) and emission
+rate estimation (IME), with a time series over the 2019-2020 event. Full plan:
+METHANE_PLUME_PROJECT_PLAN.md (gitignored).
+
+## Framing (agreed 11 Dec 2026)
+
+- The project presents its own analysis and findings. It is not framed as a reproduction.
+- Varon et al. 2021 (AMT 14, 2771-2785, https://doi.org/10.5194/amt-14-2771-2021) is cited as
+  (1) the method source, in Methods, and (2) an independent published estimate for the same
+  event, in Validation. Matching it is supporting evidence, not the headline.
+- State once, honestly, that the site was chosen because an independent published record
+  exists to validate against. Never imply we found the source or invented the method.
+- README wording: "applies an established, peer-reviewed method"; no "we reproduced" language.
+- Our decisions are our own (e.g. reference dates are chosen by our criteria in Stage 2; the
+  paper's dates are one option, not the default).
 
 ## Working agreement
 
@@ -62,7 +75,10 @@ Sentinel-5P TROPOMI regional screen first. Full plan: METHANE_PLUME_PROJECT_PLAN
   main/check reference dates). Verified in GEE: all 4 reference dates exist on 32SKA with the
   paper's spacecraft; 32SKA has exactly 121 granules 2019-10-09..2020-08-09 (= paper's 121 passes).
   2019-10-06 tile cloud 7.2%: check AOI cloud in Stage 2.
-- Next (step 0.5): config.yaml `paper:` section (validation facts).
+- Done (step 0.5): config.yaml `published_estimates:` section (comparison targets only;
+  method constants added at their own stages). Framing agreed and recorded above; plan
+  file updated with framing and the known future decision points.
+- Next: Stage 0 review with Sam, then Stage 1 (TROPOMI screening) only when Sam says so.
 
 ## Decisions log
 
@@ -74,6 +90,8 @@ Sentinel-5P TROPOMI regional screen first. Full plan: METHANE_PLUME_PROJECT_PLAN
 | 11 Dec 2026 | 0 | AOI geometry | Square in UTM, snapped to 20 m S2 grid | No resampling; exact pixel areas for IME |
 | 11 Dec 2026 | 0 | S2 tile / CRS | 32SKA, EPSG:32632 (filter MGRS_TILE) | Paper's tile; each pass is duplicated in 31SGR, so filter to avoid double counting |
 | 11 Dec 2026 | 0 | Date windows | Search 2019-09-01..2020-09-30; active 2019-10-09..2020-08-09 | Exact paper comparison plus plume-free controls for false-positive check |
+| 11 Dec 2026 | 0 | Paper values in config | Comparison results now (`published_estimates:`); method constants at their stages | Each constant introduced with its explanation |
+| 11 Dec 2026 | 0 | Project framing | Standalone analysis; paper = method source + independent comparison | Portfolio should present own analysis, not a copy |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward

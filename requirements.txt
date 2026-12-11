@@ -1,0 +1,9 @@
+# requirements.txt
+earthengine-api
+numpy
+scipy
+pandas
+rasterio
+geopandas
+matplotlib
+pyyaml

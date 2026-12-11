@@ -30,6 +30,7 @@ tropomi:
   extra_qa: none                 # GEE built-in validity > 50 filter only; revisit if artefacts appear
   event_window: [ "2019-10-09", "2020-08-09" ]   # = dates.active_start/end
   after_window: [ "2020-10-09", "2021-08-09" ]   # same months one year later; source off (flare lit)
+  anomaly: ppb_minus_regional_median   # maps in ppb; source summary adds percentile rank + robust z (MAD)
 
 published_estimates:             # independent estimates for the same event, used for validation
   citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"

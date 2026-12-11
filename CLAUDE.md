@@ -96,6 +96,9 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 - Done (step 1.3): option C. Screening map = event-period mean (2019-10-09..2020-08-09); extra
   panel = event minus season-matched after period (2020-10-09..2021-08-09) to remove persistent
   artefacts. Figure plan: corrected anomaly, uncorrected anomaly, event-minus-after difference.
+- Done (step 1.4): option C. Maps = ppb minus regional median (median, not mean, so the field
+  doesn't bias it). Source summary table adds percentile rank and robust z = anomaly /
+  (1.4826 MAD). Per-pixel temporal z-score rejected (correlated errors overstate significance).
 
 ## Decisions log
 
@@ -112,6 +115,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 11 Dec 2026 | 1 | TROPOMI regional AOI | 3 x 3 deg (~300 km) centred on site | Clean desert background without large-scale gradients; 10 deg context map optional at step 1.5 |
 | 11 Dec 2026 | 1 | TROPOMI band | Bias-corrected primary, uncorrected check; GEE QA only | Albedo correction changes spatial pattern by ~5 ppb; showing both tests robustness |
 | 11 Dec 2026 | 1 | TROPOMI time window | Event mean + event minus season-matched after period | Screen plus a test against persistent albedo artefacts (MBMP logic at TROPOMI scale) |
+| 11 Dec 2026 | 1 | TROPOMI anomaly | ppb above regional median on maps; percentile + robust z for source | Physical, comparable maps plus an objective "stands out" number |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward

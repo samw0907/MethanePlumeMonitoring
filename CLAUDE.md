@@ -138,6 +138,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 11 Dec 2026 | 3 | Forward model settings | HITRAN2020, fixed H2O, 50 layers, flat solar, SRF v4.0, 172 m | Match paper; deviations cheap or shown minor |
 | 11 Dec 2026 | 3 | Forward model validation | Accept (within ~6-10% on whole-profile test); plume layer for retrieval | Structure matches; residual << rate uncertainty; no fudge factor |
 | 11 Dec 2026 | 3 | c fit | Zero-intercept OLS per date, excluding 1 km around source | Paper's form; intercept fit raises MBMP noise 0.0093 -> 0.0133; plume can't bias c |
+| 11 Dec 2026 | 3 | Inversion | Lookup table per date (-2..20 mol/m2, 0.01 step) | Same answer as Gauss-Newton for monotonic 1-D model, ~100x faster |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -205,6 +206,11 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   all proportional fits (~0.15-0.2 mol/m2, paper 0.18); intercept fit worse (0.0133). No
   saturated flare pixels. utils.fetch_s2_bands added (computePixels on snapped grid). Test
   arrays cached in data/test_20191120.npz.
+- Step 3.4 (in progress): lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
+  fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
+  300 px of 2019-11-20 running. Sam on departures from the paper: tweaks welcome if they reduce
+  error risk with solid reasoning; always state the case (paper silent / tool unavailable /
+  evidence) and the evidence (DECISIONS.md P3).
 - Verified from PDF text (p. 4): Eq. 1 dR_SBMP = (c*R12 - R'12)/R'12; Eq. 3 dR_MBSP =
   (c*R12 - R11)/R11. c by least squares "of R12 against R11 across the scene" (SBMP: zero
   intercept stated; MBSP: intercept not stated). Regression direction and whether plume pixels

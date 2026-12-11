@@ -28,6 +28,8 @@ tropomi:
   band_primary: CH4_column_volume_mixing_ratio_dry_air_bias_corrected
   band_check: CH4_column_volume_mixing_ratio_dry_air   # uncorrected, robustness check
   extra_qa: none                 # GEE built-in validity > 50 filter only; revisit if artefacts appear
+  event_window: [ "2019-10-09", "2020-08-09" ]   # = dates.active_start/end
+  after_window: [ "2020-10-09", "2021-08-09" ]   # same months one year later; source off (flare lit)
 
 published_estimates:             # independent estimates for the same event, used for validation
   citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"

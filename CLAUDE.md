@@ -78,7 +78,15 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 - Done (step 0.5): config.yaml `published_estimates:` section (comparison targets only;
   method constants added at their own stages). Framing agreed and recorded above; plan
   file updated with framing and the known future decision points.
-- Next: Stage 0 review with Sam, then Stage 1 (TROPOMI screening) only when Sam says so.
+- Stage 0 complete (11 Dec 2026).
+
+### Stage 1 - TROPOMI screening (in progress, started 11 Dec 2026)
+- Checked in GEE: COPERNICUS/S5P/OFFL/L3_CH4, 2018-11-28 to 2026-12-07. Bands include
+  CH4_column_volume_mixing_ratio_dry_air (+ _bias_corrected, _uncertainty), aerosol and angle
+  bands. Grid 0.01 deg (~1.1 km) in EPSG:4326, oversampling ~5.5 x 7 km native pixels.
+  88 of ~300 days in the active period have a valid value at the source pixel.
+- Steps: 1.1 regional AOI, 1.2 band/QA, 1.3 time window, 1.4 anomaly definition, 1.5 script + map.
+- Done (step 1.1): regional AOI 3 x 3 deg centred on site (config `tropomi:`).
 
 ## Decisions log
 
@@ -92,6 +100,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 11 Dec 2026 | 0 | Date windows | Search 2019-09-01..2020-09-30; active 2019-10-09..2020-08-09 | Exact paper comparison plus plume-free controls for false-positive check |
 | 11 Dec 2026 | 0 | Paper values in config | Comparison results now (`published_estimates:`); method constants at their stages | Each constant introduced with its explanation |
 | 11 Dec 2026 | 0 | Project framing | Standalone analysis; paper = method source + independent comparison | Portfolio should present own analysis, not a copy |
+| 11 Dec 2026 | 1 | TROPOMI regional AOI | 3 x 3 deg (~300 km) centred on site | Clean desert background without large-scale gradients; 10 deg context map optional at step 1.5 |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward

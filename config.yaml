@@ -22,6 +22,10 @@ dates:
     main:  {S2A: "2019-10-04", S2B: "2019-10-06"}   # before emissions began
     check: {S2A: "2020-09-18", S2B: "2020-09-20"}   # after emissions ceased
 
+tropomi:
+  collection: COPERNICUS/S5P/OFFL/L3_CH4
+  aoi_deg: 3.0                   # ~300 x 300 km box centred on site, EPSG:4326 (native grid)
+
 published_estimates:             # independent estimates for the same event, used for validation
   citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"
   passes:                        # active period, Sect. 4.2

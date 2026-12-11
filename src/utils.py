@@ -49,6 +49,25 @@ def s2_collection(cfg, start, end):
             .filterDate(start, ee.Date(end).advance(1, "day")))
 
 
+def fetch_s2_bands(cfg, system_index, bands=("B11", "B12")):
+    """TOA reflectance arrays (0-1) for one S2 image on the snapped 20 m AOI grid."""
+    import numpy as np
+    xmin, ymin, xmax, ymax = s2_aoi_bounds(cfg)
+    px = cfg["aoi"]["pixel_size_m"]
+    img = ee.Image(f"{cfg['s2']['collection']}/{system_index}").select(list(bands))
+    arr = ee.data.computePixels({
+        "expression": img.toFloat(),
+        "fileFormat": "NUMPY_NDARRAY",
+        "grid": {
+            "dimensions": {"width": int((xmax - xmin) / px), "height": int((ymax - ymin) / px)},
+            "affineTransform": {"scaleX": px, "shearX": 0, "translateX": xmin,
+                                "shearY": 0, "scaleY": -px, "translateY": ymax},
+            "crsCode": cfg["aoi"]["crs"],
+        },
+    })
+    return {b: arr[b].astype("float64") / 10000.0 for b in bands}
+
+
 def s2_aoi_lonlat_ring(cfg):
     """Corners of the S2 AOI as (lon, lat) pairs, closed ring, for plotting."""
     xmin, ymin, xmax, ymax = s2_aoi_bounds(cfg)

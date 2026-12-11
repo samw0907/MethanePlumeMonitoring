@@ -39,6 +39,10 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   `git add .`, `git commit -m "<message>"`, `git push`. Never commit or push.
 - Setup instructions must list every prerequisite with full numbered steps.
 - METHANE_PLUME_PROJECT_PLAN.md is gitignored (private job-application context); keep it out of the repo.
+- DECISIONS.md (gitignored, local) is Sam's learning record: after every decision, add an entry
+  (question, options, chosen, why, evidence, learning point). Keep it in step with this file.
+- Sam wants the whole project in one conversation (context compression preferred over a
+  fresh session). Keep CLAUDE.md and DECISIONS.md current so compression loses nothing.
 
 ## Stages
 
@@ -130,6 +134,10 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 11 Dec 2026 | 2 | Cloud mask | Cloud Score+ | Detects thin cloud, haze and shadow, the failures that mimic or hide plumes |
 | 11 Dec 2026 | 2 | Clear-sky rule | cs_cdf >= 0.6, >= 99% of AOI clear | Natural break in data; excludes 3 hazy dates; no cloud masking needed in Stage 3 |
 | 11 Dec 2026 | 2 | Reference dates | One fixed pre-event ref per satellite + orbit (4) | Matches viewing direction; simple, plume-free; paper's pair kept for comparison |
+| 11 Dec 2026 | 3 | Forward model | Own layered Beer-Lambert LUT; paper linear sensitivity as cross-check | Same physics as paper, validatable against its published sensitivities |
+| 11 Dec 2026 | 3 | Forward model settings | HITRAN2020, fixed H2O, 50 layers, flat solar, SRF v4.0, 172 m | Match paper; deviations cheap or shown minor |
+| 11 Dec 2026 | 3 | Forward model validation | Accept (within ~6-10% on whole-profile test); plume layer for retrieval | Structure matches; residual << rate uncertainty; no fudge factor |
+| 11 Dec 2026 | 3 | c fit | Zero-intercept OLS per date, excluding 1 km around source | Paper's form; intercept fit raises MBMP noise 0.0093 -> 0.0133; plume can't bias c |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -167,7 +175,40 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   per group: S2A_22 26, S2A_65 28, S2B_22 24, S2B_65 29. d_sza vs ref -22 to +21 deg;
   baseline matches ref for 53% of clear event targets. Two S2B orbit 22 passes (~2019-11-25,
   ~2020-02-03) missing from the GEE archive on both tiles (not a filter issue).
-- Awaiting Sam's review of Stage 2.
+- Stage 2 complete (11 Dec 2026).
+
+### Stage 3 - MBMP retrieval (in progress, started 11 Dec 2026)
+- Steps: 3.1 forward model approach, 3.2 model inputs + validation vs paper sensitivities,
+  3.3 c fit, 3.4 inversion + multi-pass + units, 3.5 test on 2019-11-20 then all dates (COGs).
+- Done (step 3.1): own layered Beer-Lambert forward model (option A); paper's linear
+  sensitivity (B) kept as cross-check. Validation target: MBSP -0.029 (S2A), -0.022 (S2B);
+  SBMP -0.035 / -0.027; doubled column, SZA 40, VZA 0, sea level.
+- Step 3.2 (in progress): settings approved as recommended (HITRAN2020, fixed US Std H2O
+  14.2 kg/m2, 50 layers checked vs 100, flat solar). Config `forward_model:`. Downloads done:
+  hitran-api 1.3.0.0 + openpyxl in .venv (add to requirements); HITRAN lines 22 MB in
+  data/hitran (no account needed); ESA SRF v4.0 xlsx in data/srf (+ srf_b11_b12.csv extract;
+  v5.0 exists but applies from baseline 05.13). SRF ranges: S2A B11 1551-1676, B12 2079-2320;
+  S2B B11 1547-1675, B12 2067-2302 nm (S2B B12 ~17 nm shorter -> weaker CH4 sensitivity).
+  Site elevation 172 m (SRTM). src/forward_model.py written (cross sections cached in
+  data/forward_model/sigma_z{elev}_L{n}.npz, 12 workers). Uniform 1875 ppb gives 0.669 mol/m2
+  at sea level (paper 0.65; paper likely used a stratosphere-decreasing profile); validation
+  doubles with dOmega = 0.65.
+- Done (step 3.2): validation run (src/forward_model.py main; ~15 min first build, cached
+  after). Plume-layer +0.65: ours ~30% more sensitive than paper in all 4 cases, same ratios.
+  Whole-profile doubling (paper-comparable): S2A MBSP -0.0316 vs -0.029 (-8.9%), S2B MBSP
+  -0.0242 vs -0.022 (-10.2%), S2A SBMP -0.0372 vs -0.035 (-6.2%), S2B SBMP -0.0294 vs -0.027
+  (-8.7%). 50 = 100 layers. Decision A: accept; retrieval uses plume layer; ~8% residual stated
+  (rates ~8% low vs paper's model); revisit real solar spectrum in Stage 6 if rates run low.
+  Committed by Sam.
+- Done (step 3.3): c = zero-intercept OLS of c*R12 ~ R11 per date, excluding pixels within
+  1 km of source (config `retrieval:`). Test 2019-11-20 vs 2019-10-01: MBMP dR noise 0.0093 for
+  all proportional fits (~0.15-0.2 mol/m2, paper 0.18); intercept fit worse (0.0133). No
+  saturated flare pixels. utils.fetch_s2_bands added (computePixels on snapped grid). Test
+  arrays cached in data/test_20191120.npz.
+- Verified from PDF text (p. 4): Eq. 1 dR_SBMP = (c*R12 - R'12)/R'12; Eq. 3 dR_MBSP =
+  (c*R12 - R11)/R11. c by least squares "of R12 against R11 across the scene" (SBMP: zero
+  intercept stated; MBSP: intercept not stated). Regression direction and whether plume pixels
+  are excluded from the fit are NOT stated -> Step 3.3 decisions.
 - Stage 2 check: 32SKA images in search window come from baselines 02.08 (16), 02.09 (71),
   05.00 (70). S2_HARMONIZED removes the 05.00 offset, but prefer same-baseline target/reference
   pairs where possible (Step 2.3).

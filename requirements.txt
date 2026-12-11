@@ -7,3 +7,5 @@ rasterio
 geopandas
 matplotlib
 pyyaml
+hitran-api
+openpyxl

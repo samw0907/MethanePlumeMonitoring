@@ -6,3 +6,4 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 METHANE_PLUME_PROJECT_PLAN.md
+DECISIONS.md

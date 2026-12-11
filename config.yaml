@@ -1,2 +1,23 @@
 # config.yaml
-# Site facts and parameters. Values added after confirmation in Stage 0.
+gee:
+  project: famous-axon-517414-p3
+
+site:
+  name: Hassi Messaoud well-pad source, Algeria
+  lat: 31.6585          # Varon et al. 2021, Sect. 2
+  lon: 5.9053
+  s2_tile: 32SKA        # Varon et al. 2021, Sect. 2; filter on MGRS_TILE
+
+aoi:
+  size_m: 4000          # 4 x 4 km centred on source (paper Sect. 3.4, 4.2)
+  crs: EPSG:32632       # native CRS of tile 32SKA
+  pixel_size_m: 20      # B11/B12 native resolution; AOI edges snapped to this grid
+
+dates:
+  search_start: "2019-09-01"   # wider window: includes plume-free controls
+  search_end: "2020-09-30"
+  active_start: "2019-10-09"   # emission period, paper Sect. 4
+  active_end: "2020-08-09"     # flare lit, plume undetectable after this date
+  reference:                   # plume-free reference passes, one per satellite (Sect. 4.2)
+    main:  {S2A: "2019-10-04", S2B: "2019-10-06"}   # before emissions began
+    check: {S2A: "2020-09-18", S2B: "2020-09-20"}   # after emissions ceased

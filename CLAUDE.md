@@ -55,7 +55,14 @@ Sentinel-5P TROPOMI regional screen first. Full plan: METHANE_PLUME_PROJECT_PLAN
   (remote empty). Plan file gitignored.
 - Confirmed by Sam: paper values (store both max rates, 51.9 abstract / 59.1 text) and
   AOI option A (4 x 4 km centred on source).
-- Pending: config.yaml, written step by step with Sam.
+- Done (step 0.3): config.yaml sections gee, site, aoi written. Verified in GEE: source is
+  covered by tiles 31SGR (EPSG:32631) and 32SKA (EPSG:32632), 144 granules each Oct 2019-Sep 2020;
+  the 4 x 4 km box is fully inside both (40,000 valid B12 px on 20 Nov 2019).
+- Done (step 0.4): config.yaml dates section (option C: wide search window + active window +
+  main/check reference dates). Verified in GEE: all 4 reference dates exist on 32SKA with the
+  paper's spacecraft; 32SKA has exactly 121 granules 2019-10-09..2020-08-09 (= paper's 121 passes).
+  2019-10-06 tile cloud 7.2%: check AOI cloud in Stage 2.
+- Next (step 0.5): config.yaml `paper:` section (validation facts).
 
 ## Decisions log
 
@@ -63,6 +70,10 @@ Sentinel-5P TROPOMI regional screen first. Full plan: METHANE_PLUME_PROJECT_PLAN
 |---|---|---|---|---|
 | 11 Dec 2026 | 0 | Repo root | This folder (MethanePlumeDetection), not a nested methane-plume-s2/ | Simpler |
 | 11 Dec 2026 | 0 | S2 AOI size | A: 4 x 4 km centred on source, size kept in config | Matches paper; percentile mask, c fit and precision comparable |
+| 11 Dec 2026 | 0 | config.yaml layout | One file grouped by topic, separate `paper:` section | Single file, published facts kept apart from our choices |
+| 11 Dec 2026 | 0 | AOI geometry | Square in UTM, snapped to 20 m S2 grid | No resampling; exact pixel areas for IME |
+| 11 Dec 2026 | 0 | S2 tile / CRS | 32SKA, EPSG:32632 (filter MGRS_TILE) | Paper's tile; each pass is duplicated in 31SGR, so filter to avoid double counting |
+| 11 Dec 2026 | 0 | Date windows | Search 2019-09-01..2020-09-30; active 2019-10-09..2020-08-09 | Exact paper comparison plus plume-free controls for false-positive check |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward

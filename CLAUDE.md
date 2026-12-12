@@ -206,9 +206,18 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   all proportional fits (~0.15-0.2 mol/m2, paper 0.18); intercept fit worse (0.0133). No
   saturated flare pixels. utils.fetch_s2_bands added (computePixels on snapped grid). Test
   arrays cached in data/test_20191120.npz.
-- Step 3.4 (in progress): lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
+- Step 3.5 part 1 done: src/03_mbmp_retrieval.py --date 2019-11-20. Plume clearly visible, from
+  source ~1 km north, fainter extension towards the north edge (possible clipping at 2 km: revisit
+  AOI in Stage 4). MBMP precision: SD 0.138 / robust 0.105 mol/m2 (orbit-matched ref
+  2019-10-01), SD 0.124 / robust 0.090 (paper ref 2019-10-04, orbit 65). Paper's MBMP precision
+  for this date 0.13 mol/m2. Orbit matching NOT better on this date; verdict needs all dates.
+  Residual negative band along south edge (dunes, shadows; SZA diff +15 deg) and a pipeline/road
+  line at bottom left. Offset +0.017 mol/m2. Outputs: outputs/figures/03_mbmp_2019-11-20.png,
+  outputs/rasters/mbmp_2019-11-20.tif (COG).
+- Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
-  300 px of 2019-11-20 running. Sam on departures from the paper: tweaks welcome if they reduce
+  300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels
+  outside LUT. Single-pass SD 0.30 mol/m2. Sam on departures from the paper: tweaks welcome if they reduce
   error risk with solid reasoning; always state the case (paper silent / tool unavailable /
   evidence) and the evidence (DECISIONS.md P3).
 - Verified from PDF text (p. 4): Eq. 1 dR_SBMP = (c*R12 - R'12)/R'12; Eq. 3 dR_MBSP =

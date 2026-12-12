@@ -214,6 +214,17 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   Residual negative band along south edge (dunes, shadows; SZA diff +15 deg) and a pipeline/road
   line at bottom left. Offset +0.017 mol/m2. Outputs: outputs/figures/03_mbmp_2019-11-20.png,
   outputs/rasters/mbmp_2019-11-20.tif (COG).
+- Step 3.5 part 2 done: `--all` ran 131 clear targets (3.5 min). Outputs: outputs/rasters/
+  mbmp_<date>.tif (orbit-matched, main), outputs/rasters/paper_ref/ (paper refs),
+  outputs/tables/03_retrieval_summary.csv. Median noise event: SD 0.150, robust 0.112 mol/m2
+  (paper site mean 0.18). Orbit-matched vs paper refs (67 dates where they differ): lower SD on
+  58/67, median ratio 0.93, Wilcoxon p=3e-9 -> orbit matching kept, now evidence-based. Noise vs
+  |dSZA| rho 0.20 (p 0.04); baseline match 0.141 vs mismatch 0.161; monthly medians 0.13-0.17.
+  S2B_65 noisier (0.176) than S2A_22 (0.122), as expected from S2B's weaker B12 sensitivity.
+  Mean dOmega within 500 m: event median +0.037, controls -0.012. Max outside LUT 0.07%.
+  Check in Stage 4: dates with SD >> robust SD (2019-10-29 SD 0.54 vs 0.13; 2019-11-08;
+  2019-10-16; 2020-09-03; 2020-09-25).
+- Awaiting Sam's Stage 3 review.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

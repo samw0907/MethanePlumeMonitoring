@@ -3,8 +3,10 @@
 
 Usage:
   python 03_mbmp_retrieval.py --date 2019-11-20   one date: figure + reference comparison
+  python 03_mbmp_retrieval.py --all               every clear target, both reference sets
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -132,15 +134,63 @@ def run_date(cfg, model, st, date, ref_date=None):
     return tgt_row, tgt, ref, mbmp, precision(mbmp, fit_mask)
 
 
+def run_all(cfg, model, st):
+    """Every clear target against its orbit-matched reference and the paper's reference."""
+    dist = source_distance(cfg)
+    fit_mask = dist > cfg["retrieval"]["c_fit_exclude_radius_m"]
+    targets = st[(st["status"] == "clear") & (st["role"] == "target")]
+    paper = cfg["dates"]["reference"]["paper_main"]
+    ref_rows = {d: row_for(st, d) for d in set(targets["ref_date"]) | set(paper.values())}
+    needed = list(targets.itertuples()) + [r for r in ref_rows.values()]
+
+    with ThreadPoolExecutor(8) as ex:
+        bands = dict(zip([r.system_index for r in needed],
+                         ex.map(lambda r: fetch_s2_bands(cfg, r.system_index), needed)))
+
+    def single(r):
+        b = bands[r.system_index]
+        return retrieve_pass(b["B11"], b["B12"], fit_mask, model, r.sat, r.sza, r.vza_b12)
+
+    refs = {d: single(r) for d, r in ref_rows.items()}
+    rows = []
+    for t in targets.itertuples():
+        tgt = single(t)
+        rec = {"date": t.date, "group": t.group, "period": t.period, "sat": t.sat,
+               "orbit": t.orbit, "sza": t.sza, "d_sza_vs_ref": t.d_sza_vs_ref,
+               "baseline_match": t.baseline_match, "c": round(tgt["c"], 5),
+               "outside_lut": tgt["outside_lut"]}
+        for label, ref_date, folder in (("", t.ref_date, ""), ("_paper", paper[t.sat], "paper_ref")):
+            mbmp = tgt["dOmega"] - refs[ref_date]["dOmega"]
+            s = precision(mbmp, fit_mask)
+            rec.update({f"ref_date{label}": ref_date, f"sd{label}": round(s["sd"], 4),
+                        f"robust_sd{label}": round(s["robust_sd"], 4),
+                        f"offset{label}": round(s["offset"], 4),
+                        f"mean_500m{label}": round(float(mbmp[dist <= 500].mean()), 4)})
+            out = OUTPUTS / "rasters" / folder / f"mbmp_{t.date}.tif"
+            save_cog(mbmp, cfg, out)
+        rows.append(rec)
+    df = pd.DataFrame(rows)
+    df.to_csv(OUTPUTS / "tables" / "03_retrieval_summary.csv", index=False)
+    return df
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--date", required=True)
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--date")
+    g.add_argument("--all", action="store_true")
     args = p.parse_args()
 
     cfg = load_config()
     init_ee(cfg)
     model = ForwardModel(cfg["forward_model"])
     st = scene_table()
+
+    if args.all:
+        df = run_all(cfg, model, st)
+        print(f"{len(df)} dates retrieved")
+        print(df.groupby("period")[["robust_sd", "sd", "offset", "mean_500m"]].median().round(3))
+        return
 
     tgt_row, tgt, ref, mbmp, stats = run_date(cfg, model, st, args.date)
     save_cog(mbmp, cfg, OUTPUTS / "rasters" / f"mbmp_{args.date}.tif")

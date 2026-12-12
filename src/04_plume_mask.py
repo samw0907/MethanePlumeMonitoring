@@ -3,7 +3,8 @@
 
 Mask: scene 95th percentile + 3x3 median filter (Varon et al. 2021), then grown from the source
 across gaps <= grow_gap_m. IME uses dOmega minus the scene background (median >1 km from source,
-outside the mask).
+outside the mask). Scene quality: share of the smoothed scene (away from source and plume) far
+from its median; "flagged" scenes are excluded from rate statistics.
 """
 import matplotlib.pyplot as plt
 import numpy as np
@@ -11,7 +12,7 @@ import pandas as pd
 import rasterio
 from matplotlib.colors import LinearSegmentedColormap
 from rasterio.transform import from_origin
-from scipy.ndimage import binary_dilation, label, median_filter
+from scipy.ndimage import binary_dilation, gaussian_filter, label, median_filter
 
 from mbmp import source_distance
 from utils import OUTPUTS, load_config, s2_aoi_bounds
@@ -45,6 +46,19 @@ def tier(ime, mk):
     return "possible" if ime > mk["possible_ime_kg"] else "none"
 
 
+def artefact_frac(a, m, dist, mk, px_m):
+    q = mk["quality"]
+    keep = (dist > mk["background_min_dist_m"]) & ~binary_dilation(m, disk(int(round(q["plume_buffer_m"] / px_m))))
+    sm = gaussian_filter(a, q["smooth_sigma_px"])[keep]
+    return float(np.mean(np.abs(sm - np.median(sm)) > q["deviation_mol_m2"]))
+
+
+def quality(frac, q):
+    if frac > q["flag_frac"]:
+        return "flagged"
+    return "check" if frac > q["check_frac"] else "ok"
+
+
 def save_mask(m, cfg, path):
     xmin, ymin, xmax, ymax = s2_aoi_bounds(cfg)
     px = cfg["aoi"]["pixel_size_m"]
@@ -67,11 +81,13 @@ def process(cfg):
         bg = float(np.median(a[(dist > mk["background_min_dist_m"]) & ~m]))
         ime = float((a[m] - bg).sum() * px * px * M_CH4)
         edge = bool(m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any())
+        frac = artefact_frac(a, m, dist, mk, px)
         rows.append({
             "date": d, "period": period, "mask_px": int(m.sum()),
             "area_m2": float(m.sum() * px * px), "L_m": float(np.sqrt(m.sum()) * px),
             "background_mol_m2": round(bg, 4), "ime_kg": round(ime, 1), "tier": tier(ime, mk),
             "max_dist_m": float(dist[m].max()) if m.any() else 0.0, "touches_edge": edge,
+            "artefact_frac": round(frac, 3), "quality": quality(frac, mk["quality"]),
         })
         save_mask(m, cfg, OUTPUTS / "rasters" / "masks" / f"mask_{d}.tif")
         arrays[d] = (a, m)
@@ -99,7 +115,7 @@ def gallery(df, arrays, cfg, path):
                        extent=[-half, half, half, -half])
         ax.plot(sx, sy, "o", ms=8, mfc="none", mec="#ffffff", mew=3)
         ax.plot(sx, sy, "o", ms=8, mfc="none", mec=TEXT, mew=1.5)
-        flag = "  [flagged]" if d in FLAGGED else ""
+        flag = f"  [quality: {r['quality']}]" if r["quality"] != "ok" else ""
         ax.set_title(f"{d} ({r['period']}){flag}\n{r['tier']}, IME {r['ime_kg']:,.0f} kg"
                      f"{', touches edge' if r['touches_edge'] else ''}",
                      loc="left", fontsize=9.5, color=TEXT)
@@ -123,8 +139,9 @@ def main():
     det = df[(df["grp"] == "event") & (df["tier"] == "detected")]
     print(f"Detected events: median IME {det['ime_kg'].median():.0f} kg, "
           f"median L {det['L_m'].median():.0f} m, touching edge {det['touches_edge'].sum()}/{len(det)}")
-    print(df[df["date"].isin(FLAGGED)][["date", "period", "tier", "ime_kg", "mask_px",
-                                         "touches_edge"]].to_string(index=False))
+    print(pd.crosstab([df["grp"], df["tier"]], df["quality"]))
+    print(df[df["quality"] != "ok"][["date", "period", "tier", "ime_kg", "artefact_frac",
+                                     "quality"]].to_string(index=False))
 
 
 if __name__ == "__main__":

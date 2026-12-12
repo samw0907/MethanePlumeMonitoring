@@ -143,6 +143,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 12 Dec 2026 | 4 | Mask spatial rule | Grow from source, gaps <= 200 m | Paper's literal rule gives ~2 t false IME on controls; keeps detached puffs |
 | 12 Dec 2026 | 4 | Detection rule | Detected IME > 200 kg; possible 100-200 kg | 0/24 control false alarms at 200; honest about the conservative cost |
 | 12 Dec 2026 | 4 | Background offset | Subtract scene median (>1 km, outside mask); detection line stays 200 kg | Zero background as in calibration; no threshold tuning to one control |
+| 12 Dec 2026 | 4 | Scene-quality flag | Artefact share > 0.25 flagged (out of rate stats); 0.15-0.25 check | Objective; removes 2020-06-27 haze (5,993 kg, 5.3 m/s wind) |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -251,6 +252,19 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   rejected (+0.021, plume edge). After correction: detected (>200 kg) 73/107 events, 1/24
   controls (201 kg) -> line kept at 200, false-alarm rate reported as 1/24.
   outputs/tables/04_background_test.csv.
+- Done (step 4.5): src/04_plume_mask.py -> outputs/tables/04_plume_masks.csv, masks in
+  outputs/rasters/masks/, outputs/figures/04_mask_gallery.png. Detected 73/107 events, 1/24
+  controls; possible 17 / 2. Detected median IME 457 kg, median L 272 m; 5/73 touch AOI edge
+  (incl. 3 of the 4 largest real plumes: 2019-12-05, 2020-02-11, 2020-02-28).
+- Done (step 4.6): scene-quality flag B (config `masking.quality`). Flagged (excluded from rate
+  stats): 2019-10-16, 2019-11-08, 2020-06-27 (only detection, 5,993 kg haze), 2020-08-24,
+  2020-09-03, 2020-09-25. Check: 2019-12-28, 2020-01-07, 2020-08-29, 2020-08-31.
+  ERA5 10 m wind quick check (not yet the Stage 5 choice): 2020-06-27 5.3 m/s (not calm);
+  largest real plumes on calmest days. Plume direction (mass-weighted centroid) vs ERA5 wind
+  on 72 detected, non-flagged dates: median diff 19 deg, 71% within 45, 8% over 90 (light
+  winds < 2 m/s worse). Random would give median 90, 25% within 45.
+- Next: wind-direction check decision (Sam leaning against using it as a filter), then
+  edge-clipping / AOI decision, then Stage 4 review.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

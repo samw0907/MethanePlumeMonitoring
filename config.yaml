@@ -75,6 +75,12 @@ masking:
   background_min_dist_m: 1000
   detected_ime_kg: 200           # background-corrected; 1/24 controls exceed it (201 kg)
   possible_ime_kg: 100           # 100-200 kg: "possible" tier
+  quality:                       # large-scale artefacts (missed haze, surface change)
+    smooth_sigma_px: 10          # ~200 m Gaussian smoothing of dOmega
+    deviation_mol_m2: 0.15       # smoothed value this far from the scene median counts as artefact
+    plume_buffer_m: 400          # excluded around the mask, plus everything within background_min_dist_m
+    flag_frac: 0.25              # above: "flagged", excluded from rate statistics
+    check_frac: 0.15             # 0.15-0.25: "check", kept; Stage 6 shows rates with and without
 
 published_estimates:             # independent estimates for the same event, used for validation
   citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"

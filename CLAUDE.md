@@ -273,7 +273,16 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   5 clipped dates change (IME 11-20 3,537; 11-30 6,577; 12-05 6,869; 02-11 3,488; 02-28 5,454 kg);
   max reach 4.5 km, none touch 8 km edge. Table adds ime_inside_4km_kg, leaves_4km_box.
   Caveat: 2019-11-30 far part (2-3.5 km NW) patchy, less clearly plume.
-- Next: Stage 4 review.
+- Done (step 4.9): background for outer mask parts A (single central background; +/-10% on
+  the 5 extended dates, shown in Stage 6).
+- Stage 4 complete (12 Dec 2026).
+
+### Stage 5 - Emission rate (in progress, started 12 Dec 2026)
+- Steps: 5.1 wind source, 5.2 U_eff relation, 5.3 L and rate formula, 5.4 uncertainty,
+  5.5 script + rate table + figure.
+- Wind at pass (GEE, m/s): 2019-11-20 ERA5 0.48, ERA5-Land 0.44, MERRA-2 1.02, GEOS-CF 1.56;
+  2019-12-05 0.18 / 0.09 / 1.90 / 2.17; 2020-06-27 5.29 / 5.63 / 4.00 / 3.96. Products agree in
+  moderate wind, differ up to 10x in calm. GEOS-CF htf U/V level not confirmed.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

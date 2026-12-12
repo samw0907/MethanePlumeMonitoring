@@ -144,6 +144,8 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 12 Dec 2026 | 4 | Detection rule | Detected IME > 200 kg; possible 100-200 kg | 0/24 control false alarms at 200; honest about the conservative cost |
 | 12 Dec 2026 | 4 | Background offset | Subtract scene median (>1 km, outside mask); detection line stays 200 kg | Zero background as in calibration; no threshold tuning to one control |
 | 12 Dec 2026 | 4 | Scene-quality flag | Artefact share > 0.25 flagged (out of rate stats); 0.15-0.25 check | Objective; removes 2020-06-27 haze (5,993 kg, 5.3 m/s wind) |
+| 12 Dec 2026 | 4 | Wind-direction check | Not adopted (A); considered and recorded | Weather data less precise than the plume itself; filter would drop real calm-day plumes |
+| 12 Dec 2026 | 4 | Edge clipping | B: masks grow over 8 x 8 km; c, threshold, background on central 4 km | 5 largest real plumes were cut off; reach up to 4.5 km |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -263,8 +265,15 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   largest real plumes on calmest days. Plume direction (mass-weighted centroid) vs ERA5 wind
   on 72 detected, non-flagged dates: median diff 19 deg, 71% within 45, 8% over 90 (light
   winds < 2 m/s worse). Random would give median 90, 25% within 45.
-- Next: wind-direction check decision (Sam leaning against using it as a filter), then
-  edge-clipping / AOI decision, then Stage 4 review.
+- Done (step 4.7): wind-direction check considered, not adopted (A); see DECISIONS.md 4.7.
+- Done (step 4.8): edge clipping fixed with option B at 8 x 8 km (config aoi.mask_size_m).
+  `03_mbmp_retrieval.py --wide` -> outputs/rasters/wide/ (3 min; central 4 km identical to 4 km
+  rasters, max diff 2e-7). 04 now reads wide rasters: c, threshold, background, artefact share on
+  central 4 km; growth over 8 km. Masks (outputs/rasters/masks/) now on the 8 km grid. Only the
+  5 clipped dates change (IME 11-20 3,537; 11-30 6,577; 12-05 6,869; 02-11 3,488; 02-28 5,454 kg);
+  max reach 4.5 km, none touch 8 km edge. Table adds ime_inside_4km_kg, leaves_4km_box.
+  Caveat: 2019-11-30 far part (2-3.5 km NW) patchy, less clearly plume.
+- Next: Stage 4 review.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

@@ -4,6 +4,7 @@
 Usage:
   python 03_mbmp_retrieval.py --date 2019-11-20   one date: figure + reference comparison
   python 03_mbmp_retrieval.py --all               every clear target, both reference sets
+  python 03_mbmp_retrieval.py --wide              orbit-matched, over aoi.mask_size_m (for masks)
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -17,7 +18,7 @@ from rasterio.transform import from_origin
 
 from forward_model import ForwardModel
 from mbmp import mol_m2_to_ppb, retrieve_pass, source_distance
-from utils import OUTPUTS, fetch_s2_bands, init_ee, load_config, s2_aoi_bounds
+from utils import OUTPUTS, fetch_s2_bands, init_ee, inner_box, load_config, s2_aoi_bounds
 
 DIVERGING = ["#0e3d7e", "#257de0", "#efefef", "#ec4647", "#8c1c1d"]
 TEXT, MUTED = "#191919", "#666666"
@@ -50,8 +51,8 @@ def precision(d_omega, background):
             "offset": med}
 
 
-def save_cog(arr, cfg, path):
-    xmin, ymin, xmax, ymax = s2_aoi_bounds(cfg)
+def save_cog(arr, cfg, path, size_m=None):
+    xmin, ymin, xmax, ymax = s2_aoi_bounds(cfg, size_m)
     px = cfg["aoi"]["pixel_size_m"]
     path.parent.mkdir(parents=True, exist_ok=True)
     with rasterio.open(path, "w", driver="COG", width=arr.shape[1], height=arr.shape[0], count=1,
@@ -174,17 +175,52 @@ def run_all(cfg, model, st):
     return df
 
 
+def run_wide(cfg, model, st):
+    """Orbit-matched MBMP over the wider mask area. c is fitted on the central box only, so the
+    central box is identical to the --all rasters; checked against them here."""
+    size = cfg["aoi"]["mask_size_m"]
+    inner = inner_box(cfg, size)
+    fit_mask = inner & (source_distance(cfg, size) > cfg["retrieval"]["c_fit_exclude_radius_m"])
+    targets = st[(st["status"] == "clear") & (st["role"] == "target")]
+    ref_rows = {d: row_for(st, d) for d in set(targets["ref_date"])}
+    needed = list(targets.itertuples()) + list(ref_rows.values())
+    with ThreadPoolExecutor(8) as ex:
+        bands = dict(zip([r.system_index for r in needed],
+                         ex.map(lambda r: fetch_s2_bands(cfg, r.system_index, size_m=size), needed)))
+
+    def single(r):
+        b = bands[r.system_index]
+        return retrieve_pass(b["B11"], b["B12"], fit_mask, model, r.sat, r.sza, r.vza_b12)
+
+    refs = {d: single(r) for d, r in ref_rows.items()}
+    n = int(cfg["aoi"]["size_m"] / cfg["aoi"]["pixel_size_m"])
+    max_diff = 0.0
+    for t in targets.itertuples():
+        mbmp = single(t)["dOmega"] - refs[t.ref_date]["dOmega"]
+        save_cog(mbmp, cfg, OUTPUTS / "rasters" / "wide" / f"mbmp_{t.date}.tif", size)
+        with rasterio.open(OUTPUTS / "rasters" / f"mbmp_{t.date}.tif") as src:
+            max_diff = max(max_diff, float(np.abs(mbmp[inner].reshape(n, n) - src.read(1)).max()))
+    return len(targets), max_diff
+
+
 def main():
     p = argparse.ArgumentParser()
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--date")
     g.add_argument("--all", action="store_true")
+    g.add_argument("--wide", action="store_true")
     args = p.parse_args()
 
     cfg = load_config()
     init_ee(cfg)
     model = ForwardModel(cfg["forward_model"])
     st = scene_table()
+
+    if args.wide:
+        n, diff = run_wide(cfg, model, st)
+        print(f"{n} dates retrieved over {cfg['aoi']['mask_size_m'] / 1000:.0f} km; "
+              f"max difference from 4 km rasters in the central box {diff:.2e} mol/m2")
+        return
 
     if args.all:
         df = run_all(cfg, model, st)

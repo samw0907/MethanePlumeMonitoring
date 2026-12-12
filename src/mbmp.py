@@ -14,9 +14,9 @@ from utils import s2_aoi_bounds
 LUT_GRID = np.round(np.arange(-2.0, 20.0 + 1e-9, 0.01), 4)
 
 
-def source_distance(cfg):
+def source_distance(cfg, size_m=None):
     """Distance (m) from each AOI pixel centre to the source."""
-    xmin, ymin, xmax, ymax = s2_aoi_bounds(cfg)
+    xmin, ymin, xmax, ymax = s2_aoi_bounds(cfg, size_m)
     px = cfg["aoi"]["pixel_size_m"]
     to_utm = Transformer.from_crs("EPSG:4326", cfg["aoi"]["crs"], always_xy=True)
     x0, y0 = to_utm.transform(cfg["site"]["lon"], cfg["site"]["lat"])

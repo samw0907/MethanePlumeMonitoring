@@ -12,6 +12,8 @@ aoi:
   size_m: 4000          # 4 x 4 km centred on source (paper Sect. 3.4, 4.2)
   crs: EPSG:32632       # native CRS of tile 32SKA
   pixel_size_m: 20      # B11/B12 native resolution; AOI edges snapped to this grid
+  mask_size_m: 8000     # wider area the plume mask may grow into; c, threshold, background and
+                        # noise statistics stay on the central size_m box
 
 dates:
   search_start: "2019-09-01"   # wider window: includes plume-free controls

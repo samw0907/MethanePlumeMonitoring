@@ -69,6 +69,8 @@ retrieval:
 masking:
   threshold_percentile: 95       # scene percentile (paper Sect. 4.1); ties masks to the U_eff calibration
   median_filter_px: 3            # paper: 3 x 3 median filter
+  seed_radius_m: 200             # mask pieces within this distance of the source start the plume
+  grow_gap_m: 200                # then add pieces within this gap of the plume, repeatedly
 
 published_estimates:             # independent estimates for the same event, used for validation
   citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"

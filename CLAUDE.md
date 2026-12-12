@@ -140,6 +140,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 11 Dec 2026 | 3 | c fit | Zero-intercept OLS per date, excluding 1 km around source | Paper's form; intercept fit raises MBMP noise 0.0093 -> 0.0133; plume can't bias c |
 | 11 Dec 2026 | 3 | Inversion | Lookup table per date (-2..20 mol/m2, 0.01 step) | Same answer as Gauss-Newton for monotonic 1-D model, ~100x faster |
 | 12 Dec 2026 | 4 | Mask threshold | Scene 95th percentile + 3x3 median (paper) | Keeps U_eff calibration valid; artefacts handled spatially in 4.2 |
+| 12 Dec 2026 | 4 | Mask spatial rule | Grow from source, gaps <= 200 m | Paper's literal rule gives ~2 t false IME on controls; keeps detached puffs |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -235,7 +236,11 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   gives 18,800 kg. 2019-11-20 plume has a detached puff 1.3-2 km north (source-touching rule
   loses it).
 - Done (step 4.1): threshold = scene 95th percentile + 3x3 median filter (paper; keeps U_eff
-  calibration valid). Config `masking:`. Spatial rule next (4.2).
+  calibration valid). Config `masking:`.
+- Done (step 4.2): grow from source (seed: pieces within 200 m), bridging gaps <= 200 m. Test on
+  all dates (outputs/tables/04_mask_rule_test.csv): no spatial rule -> controls median IME
+  2,004 kg; gap 200 m -> controls median 0, p90 97, max 199 kg; events median 304, p90 769;
+  2019-11-20 2,107 kg (keeps detached puff); 2019-10-29 haze blob dropped (180 kg real plume).
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

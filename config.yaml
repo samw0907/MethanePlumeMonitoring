@@ -66,6 +66,10 @@ retrieval:
   c_fit: zero_intercept_ols      # c*R12 ~ R11 (paper Eq. 3), fitted per date
   c_fit_exclude_radius_m: 1000   # pixels within this distance of the source left out of the fit
 
+masking:
+  threshold_percentile: 95       # scene percentile (paper Sect. 4.1); ties masks to the U_eff calibration
+  median_filter_px: 3            # paper: 3 x 3 median filter
+
 published_estimates:             # independent estimates for the same event, used for validation
   citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"
   passes:                        # active period, Sect. 4.2

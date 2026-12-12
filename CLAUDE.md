@@ -139,6 +139,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 11 Dec 2026 | 3 | Forward model validation | Accept (within ~6-10% on whole-profile test); plume layer for retrieval | Structure matches; residual << rate uncertainty; no fudge factor |
 | 11 Dec 2026 | 3 | c fit | Zero-intercept OLS per date, excluding 1 km around source | Paper's form; intercept fit raises MBMP noise 0.0093 -> 0.0133; plume can't bias c |
 | 11 Dec 2026 | 3 | Inversion | Lookup table per date (-2..20 mol/m2, 0.01 step) | Same answer as Gauss-Newton for monotonic 1-D model, ~100x faster |
+| 12 Dec 2026 | 4 | Mask threshold | Scene 95th percentile + 3x3 median (paper) | Keeps U_eff calibration valid; artefacts handled spatially in 4.2 |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -224,7 +225,17 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   Mean dOmega within 500 m: event median +0.037, controls -0.012. Max outside LUT 0.07%.
   Check in Stage 4: dates with SD >> robust SD (2019-10-29 SD 0.54 vs 0.13; 2019-11-08;
   2019-10-16; 2020-09-03; 2020-09-25).
-- Awaiting Sam's Stage 3 review.
+- Stage 3 complete (12 Dec 2026).
+
+### Stage 4 - Plume masking (in progress, started 12 Dec 2026)
+- Steps: 4.1 threshold, 4.2 spatial rule / clean-up, 4.3 detection rule, 4.4 background offset,
+  4.5 script + figures + checks (flagged dates, north-edge clipping).
+- Evidence (outputs/figures/04_mask_options.png): paper's rule alone gives IME 1,906 kg on control
+  2020-08-29 (plume date 2019-11-20: 2,423 kg); 2019-10-29 SW-corner blob (likely missed haze)
+  gives 18,800 kg. 2019-11-20 plume has a detached puff 1.3-2 km north (source-touching rule
+  loses it).
+- Done (step 4.1): threshold = scene 95th percentile + 3x3 median filter (paper; keeps U_eff
+  calibration valid). Config `masking:`. Spatial rule next (4.2).
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

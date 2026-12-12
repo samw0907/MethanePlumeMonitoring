@@ -141,6 +141,8 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 11 Dec 2026 | 3 | Inversion | Lookup table per date (-2..20 mol/m2, 0.01 step) | Same answer as Gauss-Newton for monotonic 1-D model, ~100x faster |
 | 12 Dec 2026 | 4 | Mask threshold | Scene 95th percentile + 3x3 median (paper) | Keeps U_eff calibration valid; artefacts handled spatially in 4.2 |
 | 12 Dec 2026 | 4 | Mask spatial rule | Grow from source, gaps <= 200 m | Paper's literal rule gives ~2 t false IME on controls; keeps detached puffs |
+| 12 Dec 2026 | 4 | Detection rule | Detected IME > 200 kg; possible 100-200 kg | 0/24 control false alarms at 200; honest about the conservative cost |
+| 12 Dec 2026 | 4 | Background offset | Subtract scene median (>1 km, outside mask); detection line stays 200 kg | Zero background as in calibration; no threshold tuning to one control |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -241,6 +243,14 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   all dates (outputs/tables/04_mask_rule_test.csv): no spatial rule -> controls median IME
   2,004 kg; gap 200 m -> controls median 0, p90 97, max 199 kg; events median 304, p90 769;
   2019-11-20 2,107 kg (keeps detached puff); 2019-10-29 haze blob dropped (180 kg real plume).
+- Done (step 4.3): two tiers. Detected IME > 200 kg (69% of events, 0/24 controls); possible
+  100-200 kg (84% cumulative, 2/24 controls). Rates for both, reported separately. Thresholds
+  were set on uncorrected IME; re-check after the 4.4 background decision.
+- Done (step 4.4): subtract scene background (median dOmega >1 km from source, outside mask)
+  before IME. Scene offsets median +0.001, 5-95% -0.011..+0.023 mol/m2; local-ring correction
+  rejected (+0.021, plume edge). After correction: detected (>200 kg) 73/107 events, 1/24
+  controls (201 kg) -> line kept at 200, false-alarm rate reported as 1/24.
+  outputs/tables/04_background_test.csv.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

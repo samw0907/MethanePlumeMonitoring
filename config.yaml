@@ -71,6 +71,10 @@ masking:
   median_filter_px: 3            # paper: 3 x 3 median filter
   seed_radius_m: 200             # mask pieces within this distance of the source start the plume
   grow_gap_m: 200                # then add pieces within this gap of the plume, repeatedly
+  background: scene_median       # subtract median dOmega >1 km from source and outside the mask
+  background_min_dist_m: 1000
+  detected_ime_kg: 200           # background-corrected; 1/24 controls exceed it (201 kg)
+  possible_ime_kg: 100           # 100-200 kg: "possible" tier
 
 published_estimates:             # independent estimates for the same event, used for validation
   citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"

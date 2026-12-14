@@ -84,6 +84,13 @@ masking:
     flag_frac: 0.25              # above: "flagged", excluded from rate statistics
     check_frac: 0.15             # 0.15-0.25: "check", kept; Stage 6 shows rates with and without
 
+wind:                            # 10 m wind at the source at the S2 pass
+  primary: geosfp                # paper's source (Sect. 3.5); ERA5 kept as second product
+  geosfp_opendap: https://opendap.nccs.nasa.gov/dods/GEOS-5/fp/0.25_deg/assim/tavg1_2d_slv_Nx
+  geosfp_t0: "2017-12-01T00:30"  # first hourly mean in the aggregation (hour centres at :30)
+  geosfp_grid: {lat0: -90.0, dlat: 0.25, lon0: -180.0, dlon: 0.3125}
+  era5_collection: ECMWF/ERA5/HOURLY
+
 published_estimates:             # independent estimates for the same event, used for validation
   citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"
   passes:                        # active period, Sect. 4.2

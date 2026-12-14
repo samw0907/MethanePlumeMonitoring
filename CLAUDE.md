@@ -146,11 +146,12 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 12 Dec 2026 | 4 | Scene-quality flag | Artefact share > 0.25 flagged (out of rate stats); 0.15-0.25 check | Objective; removes 2020-06-27 haze (5,993 kg, 5.3 m/s wind) |
 | 12 Dec 2026 | 4 | Wind-direction check | Not adopted (A); considered and recorded | Weather data less precise than the plume itself; filter would drop real calm-day plumes |
 | 12 Dec 2026 | 4 | Edge clipping | B: masks grow over 8 x 8 km; c, threshold, background on central 4 km | 5 largest real plumes were cut off; reach up to 4.5 km |
+| 12 Dec 2026 | 5 | Wind source | GEOS-FP primary, ERA5 second product | Paper's source keeps Stage 6 comparison clean; spread shows wind sensitivity |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
 
-- Paper uses GEOS-FP 10 m wind; plan says ERA5. Decide at Stage 5.
+- (Resolved 5.1) Wind: GEOS-FP primary, ERA5 second product.
 - Paper's RT model (100-layer, HITRAN2016) is not public. How to build m(dOmega) is a Stage 3 decision.
 - Per-date Algerian rates appear only in Fig. 6 (no table, supplement 404). Validation
   targets need a decision at Stage 6.
@@ -283,6 +284,8 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 - Wind at pass (GEE, m/s): 2019-11-20 ERA5 0.48, ERA5-Land 0.44, MERRA-2 1.02, GEOS-CF 1.56;
   2019-12-05 0.18 / 0.09 / 1.90 / 2.17; 2020-06-27 5.29 / 5.63 / 4.00 / 3.96. Products agree in
   moderate wind, differ up to 10x in calm. GEOS-CF htf U/V level not confirmed.
+- Done (step 5.1): wind B, GEOS-FP primary (NASA OPeNDAP, config `wind:`), ERA5 second.
+  src/05_wind.py -> outputs/tables/05_wind.csv; GEOS-FP responses cached in data/wind/.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

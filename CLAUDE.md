@@ -148,6 +148,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 12 Dec 2026 | 4 | Edge clipping | B: masks grow over 8 x 8 km; c, threshold, background on central 4 km | 5 largest real plumes were cut off; reach up to 4.5 km |
 | 12 Dec 2026 | 5 | Wind source | GEOS-FP primary, ERA5 second product | Paper's source keeps Stage 6 comparison clean; spread shows wind sensitivity |
 | 17 Dec 2026 | 5 | U_eff | Paper LES relation 0.33 U10 + 0.45 | Only calibration for S2 + this mask |
+| 17 Dec 2026 | 5 | Length scale L | sqrt(mask area) | Calibrated together with U_eff |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -290,6 +291,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   Event dates: GEOS-FP median 4.16, ERA5 4.26 m/s; r 0.84; ratio 10-90% 0.62-1.60; direction
   diff median 24 / 16 / 9 deg for <2 / 2-4 / >4 m/s. Worst: 2019-12-05 GEOS-FP 3.43 vs ERA5 0.47.
 - Done (step 5.2): U_eff = 0.33 U10 + 0.45 (paper, A).
+- Done (step 5.3): L = sqrt(mask area) (A). Preview median 9.4 t/h GEOS-FP, 9.0 ERA5.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

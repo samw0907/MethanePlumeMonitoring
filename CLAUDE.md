@@ -320,7 +320,12 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   (GEOS-FP), ERA5 as orange dashes, flagged 2020-06-27 as x, control false alarm 2020-09-15 as
   diamond (would read 6.7 t/h), flare span, no-detection ticks. Note for README: 200 kg IME is a
   ~3-8 t/h rate threshold depending on L and wind (smallest detected rate 2.8 t/h).
-- Next: Stage 5 review, then Stage 6 when Sam says so.
+- Stage 5 reviewed (17 Dec 2026). Caveats: mask differs from U_eff calibration (stated, not
+  tested); forward model ~8% more sensitive (rates ~8% low); detection line ~3-8 t/h vs 1.1-2.4
+  t/h published; 2020-09-15 ref may hold a small plume; 50%/15% are cited conventions.
+  Stage 6 plan (simple): compare with paper (mean 9.3 t/h, 98 rated passes), event total with
+  stated assumptions, short note on 2024 MARS alerts (no same-source claim).
+- Stage 5 complete (17 Dec 2026). Next: Stage 6 when Sam says so.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

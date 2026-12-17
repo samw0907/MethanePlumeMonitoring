@@ -183,6 +183,7 @@ tracked; the figures in `docs/figures/` are copies.
 
 | Order | Command | Purpose | Approximate time |
 |---|---|---|---|
+| 0 | `python 00_get_data.py` | Download HITRAN lines and spectral response functions (once) | 1 min |
 | 1 | `python 01_tropomi_screen.py` | TROPOMI regional screen | 1 min |
 | 2 | `python 02_s2_scene_select.py` | Scene table and clear-sky test | 1 min |
 | 3 | `python 03_mbmp_retrieval.py --all` | MBMP retrieval over 4 x 4 km (the first run also builds the forward-model cache, about 15 min) | 4 min |
@@ -195,7 +196,41 @@ tracked; the figures in `docs/figures/` are copies.
 
 ## Setup
 
-To be completed.
+The steps below were tested on Windows 11 with Python 3.14. On macOS or Linux, use `python3`
+in place of `py` and `.venv/bin/activate` in place of `.venv\Scripts\activate`.
+
+1. Install Python 3 (tested with 3.14) from https://www.python.org/downloads/ and Git from
+   https://git-scm.com/downloads.
+2. Clone the repository and open a terminal in its folder:
+   ```
+   git clone https://github.com/samw0907/MethanePlumeMonitoring.git
+   cd MethanePlumeMonitoring
+   ```
+3. Create a virtual environment and install the required packages:
+   ```
+   py -m venv .venv
+   .venv\Scripts\activate
+   python -m pip install -r requirements.txt
+   ```
+4. Create a Google Cloud project for Earth Engine:
+   1. Sign in at https://console.cloud.google.com with a Google account.
+   2. Create a new project and note its project ID (for example `my-project-123456`).
+   3. In the project, open "APIs & Services", search for "Google Earth Engine API" and
+      enable it.
+   4. Register the project for Earth Engine at https://code.earthengine.google.com/register,
+      selecting non-commercial use.
+5. Authenticate Earth Engine on this computer. A browser window opens to sign in:
+   ```
+   earthengine authenticate
+   ```
+6. Open `config.yaml` and replace the value of `gee: project:` with your project ID.
+7. Download the forward-model inputs (HITRAN absorption lines and the ESA Sentinel-2 spectral
+   response functions, about 25 MB, under one minute):
+   ```
+   cd src
+   python 00_get_data.py
+   ```
+8. Run the analysis scripts in the order given in "How to run", from the `src/` folder.
 
 ## References
 

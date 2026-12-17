@@ -353,8 +353,9 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 - Done (step 7.1): A, one moderate README; TROPOMI as short regional-screen section (option A).
 - Done (step 7.2): removed empty src/00_site_setup.py, 05_ime_rate.py, 06_validate.py; 5 figures
   copied to docs/figures (256-colour PNG, 3.0 MB); requirements -geopandas +pyproj.
-- Step 7.3 draft written (README.md, structure A). Setup section placeholder for 7.4. Awaiting
-  Sam's read-through.
+- Done (step 7.3): README in plain academic register (Sam rejected first draft as article-style).
+- Done (step 7.4): src/00_get_data.py (HITRAN + ESA SRF v4.0, verified identical to analysis inputs);
+  README Setup with 8 numbered steps incl. Earth Engine project. Next: Stage 7 review / final check.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

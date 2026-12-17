@@ -4,8 +4,8 @@ numpy
 scipy
 pandas
 rasterio
-geopandas
 matplotlib
 pyyaml
+pyproj
 hitran-api
 openpyxl

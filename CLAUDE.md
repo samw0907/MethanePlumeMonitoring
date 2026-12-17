@@ -155,6 +155,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 17 Dec 2026 | all | Keep it simple | Only add steps that fix a measured problem | Sam must explain every part; solid beginner attempt |
 | 17 Dec 2026 | 6 | Paper comparison | Summary numbers only | Uses only what the paper states; simple |
 | 17 Dec 2026 | 6 | Event total | Mean detected x duration (main) + non-detections as zero (lower limit) | Persistence assumption made visible |
+| 17 Dec 2026 | 7 | README structure | One moderate README; TROPOMI as supporting regional screen | Simple, explainable |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -342,9 +343,18 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   uncertainty; fewer detections by design (conservative line, measured false alarms). README
   caveats: forward model ~8%; mask differs from U_eff calibration; detection line ~3-8 t/h; paper
   duration for 66 Gg not stated; MARS 2024 Hassi Messaoud facility not confirmed same source.
-- Stage 6 complete (17 Dec 2026). Next: Stage 7 (README) when Sam says so. Stage 7 inputs: TROPOMI
+- Stage 6 complete (17 Dec 2026). Stage 7 inputs: TROPOMI
   framing (option A, supporting context), README wording from DECISIONS P4, figures to docs/figures,
   setup instructions with every prerequisite; town/sebkha TROPOMI hypothesis likely dropped (P4).
+
+### Stage 7 - README (in progress, started 17 Dec 2026)
+- Steps: 7.1 structure, 7.2 housekeeping (figures to docs/figures, empty placeholder scripts,
+  requirements), 7.3 README text, 7.4 setup instructions + final check.
+- Done (step 7.1): A, one moderate README; TROPOMI as short regional-screen section (option A).
+- Done (step 7.2): removed empty src/00_site_setup.py, 05_ime_rate.py, 06_validate.py; 5 figures
+  copied to docs/figures (256-colour PNG, 3.0 MB); requirements -geopandas +pyproj.
+- Step 7.3 draft written (README.md, structure A). Setup section placeholder for 7.4. Awaiting
+  Sam's read-through.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

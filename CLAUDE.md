@@ -338,7 +338,13 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   outputs/figures/06_rate_comparison.png. Mean 10.1 +/- 5.9 vs paper 9.3 +/- 5.5 t/h (0.9 combined
   SE); 2nd refs 10.3 vs 10.0; 2019-11-20 10.5 +/- 7.4 vs 8.5 +/- 5.7; range 2.8-49.4 vs 2.6-51.9;
   detections 73/107 vs 101/109; total 74 +/- 5 Gg vs 66, lower limit 51 Gg; false alarms 1/17.
-- Next: Stage 6 review, then Stage 7 (README) when Sam says so.
+- Stage 6 reviewed (17 Dec 2026). Conclusion: rates and total agree with Varon 2021 within
+  uncertainty; fewer detections by design (conservative line, measured false alarms). README
+  caveats: forward model ~8%; mask differs from U_eff calibration; detection line ~3-8 t/h; paper
+  duration for 66 Gg not stated; MARS 2024 Hassi Messaoud facility not confirmed same source.
+- Stage 6 complete (17 Dec 2026). Next: Stage 7 (README) when Sam says so. Stage 7 inputs: TROPOMI
+  framing (option A, supporting context), README wording from DECISIONS P4, figures to docs/figures,
+  setup instructions with every prerequisite; town/sebkha TROPOMI hypothesis likely dropped (P4).
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

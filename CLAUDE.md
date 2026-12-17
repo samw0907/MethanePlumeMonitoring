@@ -154,6 +154,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 17 Dec 2026 | 5 | Uncertainty | Quadrature: wind 50%, U_eff 15%, mask-shift IME noise, post-fire reference term | Paper structure, cited conventions, simple |
 | 17 Dec 2026 | all | Keep it simple | Only add steps that fix a measured problem | Sam must explain every part; solid beginner attempt |
 | 17 Dec 2026 | 6 | Paper comparison | Summary numbers only | Uses only what the paper states; simple |
+| 17 Dec 2026 | 6 | Event total | Mean detected x duration (main) + non-detections as zero (lower limit) | Persistence assumption made visible |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -331,6 +332,13 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 ### Stage 6 - Validation and time series (in progress, started 17 Dec 2026)
 - Steps: 6.1 what to compare, 6.2 event total, 6.3 script + table + figure.
 - Done (step 6.1): A, summary-level comparison with the paper only (no Fig. 6 digitising).
+- Done (step 6.2): C. Main total = mean detected rate x 306 d = 74 +/- 5 Gg (paper 66); lower limit
+  with non-detections as zero = 51 Gg.
+- Done (step 6.3): src/06_validation.py -> outputs/tables/06_comparison.csv,
+  outputs/figures/06_rate_comparison.png. Mean 10.1 +/- 5.9 vs paper 9.3 +/- 5.5 t/h (0.9 combined
+  SE); 2nd refs 10.3 vs 10.0; 2019-11-20 10.5 +/- 7.4 vs 8.5 +/- 5.7; range 2.8-49.4 vs 2.6-51.9;
+  detections 73/107 vs 101/109; total 74 +/- 5 Gg vs 66, lower limit 51 Gg; false alarms 1/17.
+- Next: Stage 6 review, then Stage 7 (README) when Sam says so.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

@@ -153,6 +153,7 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 17 Dec 2026 | 5 | Length scale L | sqrt(mask area) | Calibrated together with U_eff |
 | 17 Dec 2026 | 5 | Uncertainty | Quadrature: wind 50%, U_eff 15%, mask-shift IME noise, post-fire reference term | Paper structure, cited conventions, simple |
 | 17 Dec 2026 | all | Keep it simple | Only add steps that fix a measured problem | Sam must explain every part; solid beginner attempt |
+| 17 Dec 2026 | 6 | Paper comparison | Summary numbers only | Uses only what the paper states; simple |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -326,6 +327,10 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   Stage 6 plan (simple): compare with paper (mean 9.3 t/h, 98 rated passes), event total with
   stated assumptions, short note on 2024 MARS alerts (no same-source claim).
 - Stage 5 complete (17 Dec 2026). Next: Stage 6 when Sam says so.
+
+### Stage 6 - Validation and time series (in progress, started 17 Dec 2026)
+- Steps: 6.1 what to compare, 6.2 event total, 6.3 script + table + figure.
+- Done (step 6.1): A, summary-level comparison with the paper only (no Fig. 6 digitising).
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

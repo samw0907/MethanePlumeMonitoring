@@ -2,11 +2,11 @@
 """Stage 5: emission rate per date, Q = U_eff * IME / L, with 1-sigma uncertainty.
 
 U_eff = 0.33 U10 + 0.45 (Varon et al. 2021), L = sqrt(mask area), U10 from GEOS-FP (ERA5 as
-second product). Uncertainty terms, added in quadrature:
-  wind       relative U10 error from the GEOS-FP vs ERA5 spread, propagated through U_eff
+second product). Rates for detected plumes only. Uncertainty terms (1 sigma), added in quadrature:
+  wind       50% on U10 (convention), propagated through U_eff
+  ueff       15% U_eff model error (Gorrono et al. 2023)
   ime_noise  SD of IME from the date's mask placed at plume-free spots of the same scene
-  reference  RMS relative rate difference between the main and post-event reference sets
-The IME-model (U_eff calibration) error is not included: the paper gives no number.
+  reference  RMS relative rate difference between the main and post-fire reference sets
 """
 import importlib
 
@@ -66,7 +66,7 @@ def main():
     df = main_tab.merge(wind[["date", "ws_geosfp", "ws_era5", "dir_to_geosfp", "dir_to_era5"]], on="date")
     df = df.merge(post[["date", "ime_kg", "L_m", "tier"]].rename(
         columns={"ime_kg": "ime_kg_post", "L_m": "L_m_post", "tier": "tier_post"}), on="date", how="left")
-    df = df[df["tier"].isin(["detected", "possible"])].copy()
+    df = df[df["tier"] == "detected"].copy()
 
     df["u_eff"] = u_eff(df["ws_geosfp"], r)
     df["q_t_h"] = rate_t_h(df["ime_kg"], df["L_m"], df["ws_geosfp"], r)
@@ -74,10 +74,8 @@ def main():
     df["q_post_t_h"] = np.where(df["ime_kg_post"] > 0,
                                 rate_t_h(df["ime_kg_post"], df["L_m_post"], df["ws_geosfp"], r), np.nan)
 
-    ev = wind[wind["period"] == "event"]
-    lr = np.log(ev["ws_era5"] / ev["ws_geosfp"])
-    rel_u10 = float(lr.std() / np.sqrt(2))
-    df["err_wind"] = r["ueff_slope"] * rel_u10 * df["ws_geosfp"] / df["u_eff"]
+    df["err_wind"] = r["ueff_slope"] * r["wind_error_rel"] * df["ws_geosfp"] / df["u_eff"]
+    df["err_ueff"] = r["ueff_error_rel"]
 
     rng = np.random.default_rng(0)
     noise = [ime_noise(cfg, d, bg, rng) for d, bg in zip(df["date"], df["background_mol_m2"])]
@@ -90,29 +88,27 @@ def main():
     err_ref = float(np.sqrt(np.mean(rel ** 2)))
     df["err_ref"] = err_ref
 
-    df["err_total"] = np.sqrt(df["err_wind"] ** 2 + df["err_ime"] ** 2 + df["err_ref"] ** 2)
+    df["err_total"] = np.sqrt(df["err_wind"] ** 2 + df["err_ueff"] ** 2 + df["err_ime"] ** 2
+                              + df["err_ref"] ** 2)
     df["q_sigma_t_h"] = df["q_t_h"] * df["err_total"]
-    sigma_diff = np.sqrt(2) * r["ueff_slope"] * rel_u10 * df["ws_geosfp"]
-    df["wind_disagreement"] = (u_eff(df["ws_era5"], r) - df["u_eff"]).abs() > 2 * sigma_diff
 
     cols = ["date", "period", "tier", "quality", "ime_kg", "L_m", "ws_geosfp", "ws_era5", "u_eff",
-            "q_t_h", "q_sigma_t_h", "err_total", "err_wind", "err_ime", "err_ref", "ime_noise_kg",
-            "ime_noise_n", "q_era5_t_h", "q_post_t_h", "tier_post", "wind_disagreement",
+            "q_t_h", "q_sigma_t_h", "err_total", "err_wind", "err_ueff", "err_ime", "err_ref", "ime_noise_kg",
+            "ime_noise_n", "q_era5_t_h", "q_post_t_h", "tier_post",
             "leaves_4km_box", "ime_inside_4km_kg"]
     df[cols].round(4).to_csv(OUTPUTS / "tables" / "05_rates.csv", index=False)
 
     c = df[core]
-    print(f"Relative U10 error per product: {rel_u10:.2f}; reference-set term (RMS, n={len(rel)}): "
+    print(f"Reference-set term (RMS, n={len(rel)}): "
           f"{err_ref:.2f}; median ref-set difference {rel.median():+.2f}")
     print(f"Detected, non-flagged events (n={len(c)}):")
     print(c[["q_t_h", "q_era5_t_h", "q_post_t_h", "err_wind", "err_ime", "err_total"]]
           .describe(percentiles=[.1, .5, .9]).round(2).to_string())
     print(f"Mean rate {c['q_t_h'].mean():.1f} t/h (ERA5 {c['q_era5_t_h'].mean():.1f}); "
-          f"wind disagreement flags {int(c['wind_disagreement'].sum())}; "
-          f"IME noise unavailable {int(c['ime_noise_kg'].isna().sum())}; "
+                    f"IME noise unavailable {int(c['ime_noise_kg'].isna().sum())}; "
           f"post-ref tier detected {int((c['tier_post'] == 'detected').sum())}/{len(c)}")
     print(c.sort_values("q_t_h", ascending=False)[["date", "q_t_h", "q_sigma_t_h", "q_era5_t_h",
-          "q_post_t_h", "err_total", "wind_disagreement"]].head(8).round(2).to_string(index=False))
+          "q_post_t_h", "err_total"]].head(8).round(2).to_string(index=False))
 
 
 if __name__ == "__main__":

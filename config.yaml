@@ -20,6 +20,8 @@ dates:
   search_end: "2020-09-30"
   active_start: "2019-10-09"   # emission period, paper Sect. 4
   active_end: "2020-08-09"     # flare lit, plume undetectable after this date
+  flare_start: "2020-08-11"    # flare visible at the source in B11/B12/B8 (reflectance ~2x surroundings);
+  flare_end: "2020-08-26"      # these dates are not fair plume-free controls
   reference:
     main:                      # ours: last clear date before emissions, per satellite + relative orbit
       S2A_22: "2019-10-01"
@@ -28,11 +30,11 @@ dates:
       S2B_65: "2019-09-29"
     paper_main:  {S2A: "2019-10-04", S2B: "2019-10-06"}   # Varon et al. 2021 Sect. 4.2, before emissions
     paper_check: {S2A: "2020-09-18", S2B: "2020-09-20"}   # Varon et al. 2021, after emissions ceased
-    post:                      # second set (uncertainty, 5.4): first clear post-event date per group
-      S2A_22: "2020-08-16"     # with no plume (IME 0) and quality ok
-      S2A_65: "2020-08-19"
-      S2B_22: "2020-08-11"
-      S2B_65: "2020-08-14"
+    post:                      # second set (uncertainty, 5.4): first clear post-fire date per group
+      S2A_22: "2020-09-15"     # after the 11-26 Aug 2020 fire at the source; S2A_65 and S2B_22
+      S2A_65: "2020-09-18"     # are the paper's check dates; 09-15 is the one control with IME > 200 kg
+      S2B_22: "2020-09-20"
+      S2B_65: "2020-09-13"
 
 s2:
   collection: COPERNICUS/S2_HARMONIZED
@@ -87,7 +89,6 @@ masking:
     deviation_mol_m2: 0.15       # smoothed value this far from the scene median counts as artefact
     plume_buffer_m: 400          # excluded around the mask, plus everything within background_min_dist_m
     flag_frac: 0.25              # above: "flagged", excluded from rate statistics
-    check_frac: 0.15             # 0.15-0.25: "check", kept; Stage 6 shows rates with and without
 
 wind:                            # 10 m wind at the source at the S2 pass
   primary: geosfp                # paper's source (Sect. 3.5); ERA5 kept as second product
@@ -100,6 +101,8 @@ rate:                            # Q = U_eff * IME / L (Varon et al. 2021 Sect. 
   ueff_slope: 0.33               # U_eff = slope * U10 + intercept, LES calibration (Eq. 8)
   ueff_intercept_m_s: 0.45
   length_scale: sqrt_area        # L = sqrt(mask area), calibrated together with U_eff
+  wind_error_rel: 0.50           # 1-sigma on reanalysis U10, usual convention (Varon 2018; Gorrono 2023)
+  ueff_error_rel: 0.15           # U_eff model error, 10-20% per plume vs LES (Gorrono 2023)
 
 published_estimates:             # independent estimates for the same event, used for validation
   citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"

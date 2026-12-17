@@ -56,9 +56,7 @@ def artefact_frac(a, m, dist, inner, mk, px_m):
 
 
 def quality(frac, q):
-    if frac > q["flag_frac"]:
-        return "flagged"
-    return "check" if frac > q["check_frac"] else "ok"
+    return "flagged" if frac > q["flag_frac"] else "ok"
 
 
 def touches_edge(m):
@@ -102,7 +100,10 @@ def process(cfg, folder="wide", save=True):
         if save:
             save_mask(m, cfg, OUTPUTS / "rasters" / "masks" / f"mask_{d}.tif")
         arrays[d] = (a, m)
-    return pd.DataFrame(rows), arrays
+    df = pd.DataFrame(rows)
+    flare = df["date"].between(cfg["dates"]["flare_start"], cfg["dates"]["flare_end"])
+    df["grp"] = np.where(df["period"] == "event", "event", np.where(flare, "flare", "control"))
+    return df, arrays
 
 
 def gallery(df, arrays, cfg, path):
@@ -150,7 +151,6 @@ def main():
     df.to_csv(OUTPUTS / "tables" / "04_plume_masks.csv", index=False)
     gallery(df, arrays, cfg, OUTPUTS / "figures" / "04_mask_gallery.png")
 
-    df["grp"] = np.where(df["period"] == "event", "event", "control")
     print(pd.crosstab(df["grp"], df["tier"], margins=True))
     det = df[(df["grp"] == "event") & (df["tier"] == "detected")]
     print(f"Detected events: median IME {det['ime_kg'].median():.0f} kg, "

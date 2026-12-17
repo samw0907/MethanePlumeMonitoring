@@ -41,6 +41,8 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 - METHANE_PLUME_PROJECT_PLAN.md is gitignored (private job-application context); keep it out of the repo.
 - DECISIONS.md (gitignored, local) is Sam's learning record: after every decision, add an entry
   (question, options, chosen, why, evidence, learning point). Keep it in step with this file.
+- Keep it solid and simple: add a step, term or flag only if it fixes a real, measured problem;
+  Sam must be able to explain every part. A solid beginner's attempt, not expert-level.
 - Sam wants the whole project in one conversation (context compression preferred over a
   fresh session). Keep CLAUDE.md and DECISIONS.md current so compression loses nothing.
 
@@ -149,6 +151,8 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
 | 12 Dec 2026 | 5 | Wind source | GEOS-FP primary, ERA5 second product | Paper's source keeps Stage 6 comparison clean; spread shows wind sensitivity |
 | 17 Dec 2026 | 5 | U_eff | Paper LES relation 0.33 U10 + 0.45 | Only calibration for S2 + this mask |
 | 17 Dec 2026 | 5 | Length scale L | sqrt(mask area) | Calibrated together with U_eff |
+| 17 Dec 2026 | 5 | Uncertainty | Quadrature: wind 50%, U_eff 15%, mask-shift IME noise, post-fire reference term | Paper structure, cited conventions, simple |
+| 17 Dec 2026 | all | Keep it simple | Only add steps that fix a measured problem | Sam must explain every part; solid beginner attempt |
 | 11 Dec 2026 | 0 | Plan file | Gitignored | Contains private application context |
 
 ## Open questions carried forward
@@ -292,7 +296,11 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   diff median 24 / 16 / 9 deg for <2 / 2-4 / >4 m/s. Worst: 2019-12-05 GEOS-FP 3.43 vs ERA5 0.47.
 - Done (step 5.2): U_eff = 0.33 U10 + 0.45 (paper, A).
 - Done (step 5.3): L = sqrt(mask area) (A). Preview median 9.4 t/h GEOS-FP, 9.0 ERA5.
-- Step 5.4 (in progress): Sam chose A (quadrature: wind, mask-shift IME noise, reference-set
+- Done (step 5.4): A, simplified (DECISIONS 5.4, P4). Wind 50% on U10, U_eff 15%, mask-shift IME
+  noise, reference term 41% (post-fire refs). Median total 61%; median rate 9.4 t/h (ERA5 9.0).
+  Rates for detected only. Controls 17 (7 flare dates excluded, grp "flare"): 1/17 false alarms.
+  Quality labels ok/flagged only. Flare window in config dates.flare_start/end.
+- (Earlier 5.4 notes:) Sam chose A (quadrature: wind, mask-shift IME noise, reference-set
   term). src/05_rates.py -> outputs/tables/05_rates.csv; config `rate:`. 03 `--wide --ref-set post`
   -> outputs/rasters/wide_postref/; 04 process(cfg, folder, save) reusable. Results so far (72
   detected non-flagged): median 9.4 t/h GEOS-FP, 9.0 ERA5; wind term median 23% (U10 error 33%
@@ -302,13 +310,13 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   08-29 (08-29 darker 0.93, possible burn scar). Post refs in config `dates.reference.post`
   (08-11..08-19) all fall in the fire -> ref-set term 148% INVALID. Also 7 of 24 control dates are
   fire dates -> false-alarm test should use 17 clean controls (1/17, the 2020-09-15 201 kg).
-  Pending Sam: new second reference set (post-fire 09-15/09-18/09-20/09-13, or second-last
-  pre-event 09-11/09-24/09-26/09-19), then rerun --ref-set post and 05_rates.py.
+  Resolved: post-fire refs 09-15/09-18/09-20/09-13 (config dates.reference.post).
 - Research done (deep research, 4 passes): reports/Satellite methane quantification standards.md,
   notes in research_notes/ (both gitignored). Key: NIST IR 8575 (2025) common practices; U_eff
   model error 10-20% random + 0-9% systematic (Gorrono 2023); wind error convention ~50%; low wind
   < 2 m/s flag; MARS uses ERA5-Land onshore; detection threshold wording; blind tests show
-  uncertainties too small. Pending: present to Sam and decide which changes to adopt.
+  uncertainties too small. Adopted/not adopted: DECISIONS P4 (keep it simple).
+- Next: step 5.5 rate figure, then Stage 5 review.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

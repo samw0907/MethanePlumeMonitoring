@@ -5,6 +5,7 @@ Usage:
   python 03_mbmp_retrieval.py --date 2019-11-20   one date: figure + reference comparison
   python 03_mbmp_retrieval.py --all               every clear target, both reference sets
   python 03_mbmp_retrieval.py --wide              orbit-matched, over aoi.mask_size_m (for masks)
+  python 03_mbmp_retrieval.py --wide --ref-set post   event dates vs post-event refs (uncertainty)
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -175,13 +176,18 @@ def run_all(cfg, model, st):
     return df
 
 
-def run_wide(cfg, model, st):
-    """Orbit-matched MBMP over the wider mask area. c is fitted on the central box only, so the
-    central box is identical to the --all rasters; checked against them here."""
+def run_wide(cfg, model, st, ref_set="main"):
+    """Orbit-matched MBMP over the wider mask area. c is fitted on the central box only, so with
+    the main references the central box is identical to the --all rasters (checked here).
+    ref_set "post": second reference set (post-event), event dates only, for the uncertainty."""
     size = cfg["aoi"]["mask_size_m"]
     inner = inner_box(cfg, size)
     fit_mask = inner & (source_distance(cfg, size) > cfg["retrieval"]["c_fit_exclude_radius_m"])
-    targets = st[(st["status"] == "clear") & (st["role"] == "target")]
+    targets = st[(st["status"] == "clear") & (st["role"] == "target")].copy()
+    if ref_set == "post":
+        targets = targets[targets["period"] == "event"]
+        targets["ref_date"] = targets["group"].map(cfg["dates"]["reference"]["post"])
+    folder = "wide" if ref_set == "main" else f"wide_{ref_set}ref"
     ref_rows = {d: row_for(st, d) for d in set(targets["ref_date"])}
     needed = list(targets.itertuples()) + list(ref_rows.values())
     with ThreadPoolExecutor(8) as ex:
@@ -197,9 +203,10 @@ def run_wide(cfg, model, st):
     max_diff = 0.0
     for t in targets.itertuples():
         mbmp = single(t)["dOmega"] - refs[t.ref_date]["dOmega"]
-        save_cog(mbmp, cfg, OUTPUTS / "rasters" / "wide" / f"mbmp_{t.date}.tif", size)
-        with rasterio.open(OUTPUTS / "rasters" / f"mbmp_{t.date}.tif") as src:
-            max_diff = max(max_diff, float(np.abs(mbmp[inner].reshape(n, n) - src.read(1)).max()))
+        save_cog(mbmp, cfg, OUTPUTS / "rasters" / folder / f"mbmp_{t.date}.tif", size)
+        if ref_set == "main":
+            with rasterio.open(OUTPUTS / "rasters" / f"mbmp_{t.date}.tif") as src:
+                max_diff = max(max_diff, float(np.abs(mbmp[inner].reshape(n, n) - src.read(1)).max()))
     return len(targets), max_diff
 
 
@@ -209,6 +216,7 @@ def main():
     g.add_argument("--date")
     g.add_argument("--all", action="store_true")
     g.add_argument("--wide", action="store_true")
+    p.add_argument("--ref-set", default="main", choices=["main", "post"])
     args = p.parse_args()
 
     cfg = load_config()
@@ -217,9 +225,10 @@ def main():
     st = scene_table()
 
     if args.wide:
-        n, diff = run_wide(cfg, model, st)
-        print(f"{n} dates retrieved over {cfg['aoi']['mask_size_m'] / 1000:.0f} km; "
-              f"max difference from 4 km rasters in the central box {diff:.2e} mol/m2")
+        n, diff = run_wide(cfg, model, st, args.ref_set)
+        print(f"{n} dates retrieved over {cfg['aoi']['mask_size_m'] / 1000:.0f} km ({args.ref_set} refs)"
+              + (f"; max difference from 4 km rasters in the central box {diff:.2e} mol/m2"
+                 if args.ref_set == "main" else ""))
         return
 
     if args.all:

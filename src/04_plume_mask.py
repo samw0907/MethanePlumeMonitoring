@@ -75,13 +75,16 @@ def save_mask(m, cfg, path):
         dst.write(m.astype("uint8"), 1)
 
 
-def process(cfg):
+def process(cfg, folder="wide", save=True):
     mk, px, size = cfg["masking"], cfg["aoi"]["pixel_size_m"], cfg["aoi"]["mask_size_m"]
     dist, inner = source_distance(cfg, size), inner_box(cfg, size)
     summary = pd.read_csv(OUTPUTS / "tables" / "03_retrieval_summary.csv")
     rows, arrays = [], {}
     for d, period in zip(summary["date"], summary["period"]):
-        with rasterio.open(OUTPUTS / "rasters" / "wide" / f"mbmp_{d}.tif") as src:
+        path = OUTPUTS / "rasters" / folder / f"mbmp_{d}.tif"
+        if not path.exists():
+            continue
+        with rasterio.open(path) as src:
             a = src.read(1)
         m = plume_mask(a, dist, inner, mk, px)
         bg = float(np.median(a[inner & (dist > mk["background_min_dist_m"]) & ~m]))
@@ -96,7 +99,8 @@ def process(cfg):
             "leaves_4km_box": bool((m & ~inner).any()), "touches_edge": touches_edge(m),
             "artefact_frac": round(frac, 3), "quality": quality(frac, mk["quality"]),
         })
-        save_mask(m, cfg, OUTPUTS / "rasters" / "masks" / f"mask_{d}.tif")
+        if save:
+            save_mask(m, cfg, OUTPUTS / "rasters" / "masks" / f"mask_{d}.tif")
         arrays[d] = (a, m)
     return pd.DataFrame(rows), arrays
 

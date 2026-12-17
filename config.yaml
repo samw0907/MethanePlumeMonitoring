@@ -28,6 +28,11 @@ dates:
       S2B_65: "2019-09-29"
     paper_main:  {S2A: "2019-10-04", S2B: "2019-10-06"}   # Varon et al. 2021 Sect. 4.2, before emissions
     paper_check: {S2A: "2020-09-18", S2B: "2020-09-20"}   # Varon et al. 2021, after emissions ceased
+    post:                      # second set (uncertainty, 5.4): first clear post-event date per group
+      S2A_22: "2020-08-16"     # with no plume (IME 0) and quality ok
+      S2A_65: "2020-08-19"
+      S2B_22: "2020-08-11"
+      S2B_65: "2020-08-14"
 
 s2:
   collection: COPERNICUS/S2_HARMONIZED
@@ -90,6 +95,11 @@ wind:                            # 10 m wind at the source at the S2 pass
   geosfp_t0: "2017-12-01T00:30"  # first hourly mean in the aggregation (hour centres at :30)
   geosfp_grid: {lat0: -90.0, dlat: 0.25, lon0: -180.0, dlon: 0.3125}
   era5_collection: ECMWF/ERA5/HOURLY
+
+rate:                            # Q = U_eff * IME / L (Varon et al. 2021 Sect. 4.1)
+  ueff_slope: 0.33               # U_eff = slope * U10 + intercept, LES calibration (Eq. 8)
+  ueff_intercept_m_s: 0.45
+  length_scale: sqrt_area        # L = sqrt(mask area), calibrated together with U_eff
 
 published_estimates:             # independent estimates for the same event, used for validation
   citation: "Varon et al. 2021, AMT 14, 2771-2785, doi:10.5194/amt-14-2771-2021"

@@ -316,7 +316,11 @@ METHANE_PLUME_PROJECT_PLAN.md (gitignored).
   model error 10-20% random + 0-9% systematic (Gorrono 2023); wind error convention ~50%; low wind
   < 2 m/s flag; MARS uses ERA5-Land onshore; detection threshold wording; blind tests show
   uncertainties too small. Adopted/not adopted: DECISIONS P4 (keep it simple).
-- Next: step 5.5 rate figure, then Stage 5 review.
+- Done (step 5.5): outputs/figures/05_rates_timeseries.png (05_rates.py): 72 event rates +/- 1 sigma
+  (GEOS-FP), ERA5 as orange dashes, flagged 2020-06-27 as x, control false alarm 2020-09-15 as
+  diamond (would read 6.7 t/h), flare span, no-detection ticks. Note for README: 200 kg IME is a
+  ~3-8 t/h rate threshold depending on L and wind (smallest detected rate 2.8 t/h).
+- Next: Stage 5 review, then Stage 6 when Sam says so.
 - Step 3.4 done: lookup-table inversion chosen (A). src/mbmp.py written (source_distance,
   fit_c, delta_r, lookup_table, invert, retrieve_pass, mol_m2_to_ppb). Check vs Gauss-Newton on
   300 px of 2019-11-20: max diff 7.5e-6 mol/m2; LUT 1 s/date vs GN ~4.5 min/date. No pixels

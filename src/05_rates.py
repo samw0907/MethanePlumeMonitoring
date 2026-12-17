@@ -10,6 +10,7 @@ second product). Rates for detected plumes only. Uncertainty terms (1 sigma), ad
 """
 import importlib
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import rasterio
@@ -21,6 +22,7 @@ from utils import OUTPUTS, load_config
 masking = importlib.import_module("04_plume_mask")
 M_CH4 = masking.M_CH4
 N_PLACEMENTS = 200
+PRIMARY, SECOND, TEXT, MUTED = "#257de0", "#e0782f", "#191919", "#666666"
 
 
 def u_eff(u10, r):
@@ -55,6 +57,40 @@ def ime_noise(cfg, date, background, rng):
             if len(vals) == N_PLACEMENTS:
                 break
     return (float(np.std(vals)) if len(vals) >= 20 else np.nan), len(vals)
+
+
+def figure(cfg, df, masks, path):
+    ev = df[df["period"] == "event"]
+    ok, bad = ev[ev["quality"] != "flagged"], ev[ev["quality"] == "flagged"]
+    fa = df[df["period"] != "event"]
+    t = lambda s: pd.to_datetime(s)
+    fig, ax = plt.subplots(figsize=(12, 5.2), constrained_layout=True)
+    ax.axvspan(t(cfg["dates"]["flare_start"]), t(cfg["dates"]["flare_end"]), color="#f3d9c4", lw=0)
+    ax.text(t(cfg["dates"]["flare_start"]), 75, " flare", color=MUTED, fontsize=9, va="top")
+    ax.errorbar(t(ok["date"]), ok["q_t_h"], yerr=ok["q_sigma_t_h"], fmt="o", ms=4.5, color=PRIMARY,
+                ecolor=PRIMARY, elinewidth=1, alpha=0.9, label="Rate, GEOS-FP wind (+/- 1 sigma)")
+    ax.plot(t(ok["date"]), ok["q_era5_t_h"], "_", ms=9, mew=2, color=SECOND,
+            label="Same plume, ERA5 wind")
+    ax.plot(t(bad["date"]), bad["q_t_h"], "x", ms=7, mew=1.5, color=MUTED,
+            label="Flagged scene (haze), not used")
+    ax.plot(t(fa["date"]), fa["q_t_h"], "D", ms=5, mfc="none", mec=MUTED, mew=1.2,
+            label="Control date above threshold (false alarm)")
+    nd = masks[(masks["period"] != "pre") & (masks["tier"] != "detected")
+               & ~masks["date"].between(cfg["dates"]["flare_start"], cfg["dates"]["flare_end"])]
+    ax.plot(t(nd["date"]), np.full(len(nd), -1.5), "|", ms=9, mew=1.2, color=MUTED,
+            label="Clear pass, no detection")
+    ax.axvline(t(cfg["dates"]["active_end"]), color=MUTED, lw=0.8, ls="--")
+    ax.set_ylim(-3, 80)
+    ax.set_ylabel("Emission rate (t CH4 / h)", color=TEXT)
+    ax.tick_params(colors=MUTED)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.grid(axis="y", color="#e6e6e6", lw=0.8)
+    ax.legend(frameon=False, fontsize=9, loc="upper center", ncol=2)
+    ax.set_title(f"Hassi Messaoud source, Sentinel-2 MBMP + IME: {len(ok)} detected passes, "
+                 f"median {ok['q_t_h'].median():.1f} t/h (flagged scene excluded)", loc="left", color=TEXT, fontsize=11)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
 
 
 def main():
@@ -93,10 +129,11 @@ def main():
     df["q_sigma_t_h"] = df["q_t_h"] * df["err_total"]
 
     cols = ["date", "period", "tier", "quality", "ime_kg", "L_m", "ws_geosfp", "ws_era5", "u_eff",
-            "q_t_h", "q_sigma_t_h", "err_total", "err_wind", "err_ueff", "err_ime", "err_ref", "ime_noise_kg",
-            "ime_noise_n", "q_era5_t_h", "q_post_t_h", "tier_post",
+            "q_t_h", "q_sigma_t_h", "err_total", "err_wind", "err_ueff", "err_ime", "err_ref",
+            "ime_noise_kg", "ime_noise_n", "q_era5_t_h", "q_post_t_h", "tier_post",
             "leaves_4km_box", "ime_inside_4km_kg"]
     df[cols].round(4).to_csv(OUTPUTS / "tables" / "05_rates.csv", index=False)
+    figure(cfg, df, main_tab, OUTPUTS / "figures" / "05_rates_timeseries.png")
 
     c = df[core]
     print(f"Reference-set term (RMS, n={len(rel)}): "
@@ -105,7 +142,7 @@ def main():
     print(c[["q_t_h", "q_era5_t_h", "q_post_t_h", "err_wind", "err_ime", "err_total"]]
           .describe(percentiles=[.1, .5, .9]).round(2).to_string())
     print(f"Mean rate {c['q_t_h'].mean():.1f} t/h (ERA5 {c['q_era5_t_h'].mean():.1f}); "
-                    f"IME noise unavailable {int(c['ime_noise_kg'].isna().sum())}; "
+          f"IME noise unavailable {int(c['ime_noise_kg'].isna().sum())}; "
           f"post-ref tier detected {int((c['tier_post'] == 'detected').sum())}/{len(c)}")
     print(c.sort_values("q_t_h", ascending=False)[["date", "q_t_h", "q_sigma_t_h", "q_era5_t_h",
           "q_post_t_h", "err_total"]].head(8).round(2).to_string(index=False))

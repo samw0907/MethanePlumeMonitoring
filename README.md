@@ -154,7 +154,7 @@ the 95% confidence interval of this false-alarm rate is 0.1-29% because the samp
 Seven further dates were not used as controls because the flare was burning at the source.
 
 No formal standard currently exists for estimating emissions from satellite plume observations.
-NIST IR 8575 (2025) describes common practices and lists multi-pass band-ratio retrievals and
+NIST IR 8575 (Worden et al. 2025) describes common practices and lists multi-pass band-ratio retrievals and
 the IME method among the recognised approaches.
 
 ## Limitations
@@ -241,14 +241,18 @@ Gorroño, J., et al. (2023). Understanding the potential of Sentinel-2 for monit
 point emissions. *Atmospheric Measurement Techniques*, 16, 89-107.
 https://doi.org/10.5194/amt-16-89-2023
 
-NIST (2025). *Common practices for quantifying methane emissions from plumes detected by remote
-sensing*. NIST Interagency Report 8575.
+Worden, J., Green, P., Eldering, A., and Sherwin, E. (2025). *Common practices for quantifying
+methane emissions from plumes detected by remote sensing*. NIST Interagency Report 8575.
+https://doi.org/10.6028/NIST.IR.8575
 
-Pasquarella, V. J., et al. (2023). Comprehensive quality assessment of optical satellite imagery
-using weakly supervised video learning. *CVPR Workshops*.
+Pasquarella, V. J., Brown, C. F., Czerwinski, W., and Rucklidge, W. J. (2023). Comprehensive
+quality assessment of optical satellite imagery using weakly supervised video learning. In
+*Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops*,
+2125-2135. https://doi.org/10.1109/CVPRW59228.2023.00206
 
 Schuit, B. J., et al. (2023). Automated detection and monitoring of methane super-emitters using
-satellite data. *Atmospheric Chemistry and Physics*.
+satellite data. *Atmospheric Chemistry and Physics*, 23, 9071-9098.
+https://doi.org/10.5194/acp-23-9071-2023
 
 Varon, D. J., et al. (2018). Quantifying methane point sources from fine-scale satellite
 observations of atmospheric methane plumes. *Atmospheric Measurement Techniques*, 11, 5673-5686.
